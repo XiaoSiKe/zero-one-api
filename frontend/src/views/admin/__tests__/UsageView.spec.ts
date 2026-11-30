@@ -520,7 +520,8 @@ describe('admin UsageView request ID column visibility', () => {
     )
 
     await wrapper.get('button[title="admin.users.columnSettings"]').trigger('click')
-    const usernameToggle = wrapper.get('[data-testid="usage-column-toggle-username"]')
+    const usernameToggle = wrapper.findAll('button').find((button) => button.text() === 'Username')!
+    expect(usernameToggle).toBeDefined()
     await usernameToggle.trigger('click')
 
     expect(usageTable.props('columns')).not.toEqual(

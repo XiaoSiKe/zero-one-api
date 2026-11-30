@@ -33,8 +33,15 @@ function onEnter() {
   openTooltip()
 }
 
-function onLeave() {
+function onLeave(event: MouseEvent) {
   if (props.trigger !== 'hover') return
+  if (event.relatedTarget instanceof Node && tooltipRef.value?.contains(event.relatedTarget)) return
+  closeTooltip()
+}
+
+function onTooltipLeave(event: MouseEvent) {
+  if (props.trigger !== 'hover') return
+  if (event.relatedTarget instanceof Node && triggerRef.value?.contains(event.relatedTarget)) return
   closeTooltip()
 }
 
