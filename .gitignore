@@ -171,6 +171,9 @@ output/
 # 零一 API 本地部署状态
 deploy/zero-one/.env
 deploy/zero-one/state/
+/.release-backups/
+/.release-builds/
+/零一中转站-production-backups/
 
 # Vitest / Vite cache at repo root
 .vite/

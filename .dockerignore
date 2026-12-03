@@ -84,6 +84,7 @@ deploy/zero-one/state/
 # Local release recovery points and disposable build checkouts are never inputs.
 .release-backups/
 .release-builds/
+/零一中转站-production-backups/
 
 # GoReleaser
 .goreleaser.yaml
