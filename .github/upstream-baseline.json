@@ -2018,7 +2018,8 @@
     "docs/upgrades/v0.2.26-change-map.json",
     "docs/upgrades/v0.2.27.md",
     "docs/upgrades/v0.2.27-change-map.json",
-    "frontend/src/views/admin/__tests__/GroupsView.openaiForcedTier.spec.ts"
+    "frontend/src/views/admin/__tests__/GroupsView.openaiForcedTier.spec.ts",
+    "backend/internal/securityaudit/prompt_guard_test.go"
   ],
   "retired_preserved_paths": [
     {
@@ -3345,7 +3346,8 @@
         "docs/upgrades/v0.2.26.md",
         "docs/upgrades/v0.2.26-change-map.json",
         "docs/upgrades/v0.2.27.md",
-        "docs/upgrades/v0.2.27-change-map.json"
+        "docs/upgrades/v0.2.27-change-map.json",
+        "backend/internal/securityaudit/prompt_guard_test.go"
       ]
     },
     {
