@@ -255,6 +255,16 @@ describe("GroupsView OpenAI forced service tier", () => {
     wrapper.unmount();
   });
 
+  it("changes automatic mode visibility while preserving the pinned accounts", async () => {
+    const manifest = { enabled: true, account_ids: [42], fallback_to_scheduler: true };
+    const wrapper = await openEditDialog({ ...sourceGroup, codex_models_manifest_config: manifest });
+    await wrapper.get('[data-testid="keep-hidden-auto-modes"]').setValue(true);
+    expect((await submit(wrapper)).codex_models_manifest_config).toEqual({
+      ...manifest, keep_hidden_auto_modes: true,
+    });
+    wrapper.unmount();
+  });
+
   it.each([
     [{ force_openai_fast: true, force_openai_ultrafast: false }],
     [{ force_openai_fast: false, force_openai_ultrafast: true }],

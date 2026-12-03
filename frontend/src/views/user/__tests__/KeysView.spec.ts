@@ -175,6 +175,7 @@ const DataTableStub = {
         >
           <slot name="cell-id" :value="row.id" :row="row" />
         </div>
+        <div data-test="usage"><slot name="cell-usage" :row="row" /></div>
         <slot name="cell-name" :value="row.name" :row="row" />
         <div data-test="current-concurrency">
           <slot name="cell-current_concurrency" :value="row.current_concurrency" :row="row" />
@@ -292,6 +293,22 @@ describe('user KeysView column settings', () => {
     getAvailableGroups.mockResolvedValue([])
     getUserGroupRates.mockResolvedValue({})
     isCurrentStep.mockReturnValue(false)
+  })
+
+  it('clears the previous usage when a refresh has no statistics', async () => {
+    const key = createApiKey()
+    getDashboardApiKeysUsage.mockResolvedValueOnce({ stats: {
+      [key.id]: { api_key_id: key.id, today_actual_cost: 0, total_actual_cost: 12 },
+    } })
+    const wrapper = await mountView()
+    const usage = () => wrapper.get('[data-test="usage"]').text()
+    expect(usage()).toContain('$0.0000')
+    expect(usage()).toContain('$12.0000')
+    await wrapper.get('button[title="Refresh"]').trigger('click')
+    await flushPromises()
+    expect(usage()).toContain('—')
+    expect(usage()).not.toContain('$')
+    wrapper.unmount()
   })
 
   it('uses the default API key columns with low-frequency columns hidden', async () => {
