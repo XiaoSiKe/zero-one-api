@@ -1944,6 +1944,17 @@
           </div>
         </div>
 
+        <label
+          v-if="groupEditorMode === 'edit' && activeGroupForm.platform === 'openai'"
+          class="flex items-center gap-3"
+        >
+          <input v-model="keepHiddenAutoModes" type="checkbox" data-testid="keep-hidden-auto-modes" />
+          <span>
+            {{ t("admin.groups.codexModelsManifest.keepHiddenAutoModes") }}
+            <span class="input-hint block">{{ t("admin.groups.codexModelsManifest.keepHiddenAutoModesHint") }}</span>
+          </span>
+        </label>
+
         <!-- 账号过滤控制 (OpenAI/Antigravity/Anthropic/Gemini) -->
         <div
           v-if="
@@ -3316,6 +3327,7 @@ let liveCapabilityRequest: Promise<{
 const showSortModal = ref(false);
 const submitting = ref(false);
 const sortSubmitting = ref(false);
+const keepHiddenAutoModes = ref(false);
 const editingGroup = ref<AdminGroup | null>(null);
 const deletingGroup = ref<AdminGroup | null>(null);
 const duplicatingGroupIds = reactive(new Set<number>());
@@ -4629,6 +4641,7 @@ const handleCreateGroup = async () => {
 
 const handleEdit = async (group: AdminGroup) => {
   editingGroup.value = group;
+  keepHiddenAutoModes.value = group.codex_models_manifest_config?.keep_hidden_auto_modes ?? false;
   editForm.name = group.name;
   editForm.description = group.description || "";
   editForm.i18n = Object.fromEntries(Object.entries(group.i18n ?? {}).map(([locale, text]) => [locale, { ...text }]));
@@ -4797,6 +4810,14 @@ const handleUpdateGroup = async () => {
     // 转换 fallback_group_id: null -> 0 (后端使用 0 表示清除)
     const payload = {
       ...editForm,
+      ...(editForm.platform === "openai" &&
+        keepHiddenAutoModes.value !== (editingGroup.value.codex_models_manifest_config?.keep_hidden_auto_modes ?? false)
+        ? { codex_models_manifest_config: {
+            enabled: false, account_ids: [], fallback_to_scheduler: false,
+            ...editingGroup.value.codex_models_manifest_config,
+            keep_hidden_auto_modes: keepHiddenAutoModes.value,
+          } }
+        : {}),
       model_pricing: groupPricingToAPI(
         editForm.model_pricing,
         editForm.platform,

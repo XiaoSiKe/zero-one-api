@@ -1,13 +1,13 @@
 {
   "schema_version": 5,
   "repository": "Wei-Shaw/sub2api",
-  "release": "v0.2.26",
-  "commit": "9494105c7e350937a61bd78b3f913a5a10867f58",
+  "release": "v0.2.27",
+  "commit": "4f41f253f4422753ce7ba16f7ad7ab5d0bdf05e5",
   "upstream_sync": {
-    "previous_release": "v0.2.25",
-    "previous_commit": "348997267d756eab5729bb6b78a275a15d18796a",
-    "product_commit": "21f61f6a271cce48b9b05b62c76fa3a0067393af",
-    "merge_commit": "3d3eb64cb0d25bfaa83e2e91de386032e346a6fa"
+    "previous_release": "v0.2.26",
+    "previous_commit": "9494105c7e350937a61bd78b3f913a5a10867f58",
+    "product_commit": "bd5e1780c6530b558f8980f10ab0d97904e7735e",
+    "merge_commit": "4f4384dc6301b5464d98cff2f3ebe601507d97f4"
   },
   "approved_backports": [],
   "preserve_bytes_on_upstream_sync": [
@@ -2015,7 +2015,11 @@
     "deploy/zero-one/recovered-frontend/studio/assets/video-DnvgHZ20.js",
     "studio/web/tests/integration.test.ts",
     "docs/upgrades/v0.2.26.md",
-    "docs/upgrades/v0.2.26-change-map.json"
+    "docs/upgrades/v0.2.26-change-map.json",
+    "docs/upgrades/v0.2.27.md",
+    "docs/upgrades/v0.2.27-change-map.json",
+    "frontend/src/views/admin/__tests__/GroupsView.openaiForcedTier.spec.ts",
+    "backend/internal/securityaudit/prompt_guard_test.go"
   ],
   "retired_preserved_paths": [
     {
@@ -2574,7 +2578,7 @@
   "legacy_hotfixes": [
     {
       "name": "approved-v0.1.179-production-correctness-and-billing-compatibility",
-      "valid_for_release": "v0.2.26",
+      "valid_for_release": "v0.2.27",
       "exit_condition": "Remove each path when the first stable upstream release containing its equivalent production-correctness fix becomes the baseline; remove the entire block when no listed path remains.",
       "paths": [
         "backend/internal/handler/admin/admin_basic_handlers_test.go",
@@ -2603,16 +2607,8 @@
       ]
     },
     {
-      "name": "approved-v0.1.179-version-metadata-alignment",
-      "valid_for_release": "v0.2.26",
-      "exit_condition": "Remove this metadata alignment when the first stable upstream release makes backend/cmd/server/VERSION match the baseline release.",
-      "paths": [
-        "backend/cmd/server/VERSION"
-      ]
-    },
-    {
       "name": "approved-v0.1.179-race-safety",
-      "valid_for_release": "v0.2.26",
+      "valid_for_release": "v0.2.27",
       "exit_condition": "Remove each path when the first stable upstream release contains the equivalent race-safe runtime cache and asynchronous test fixture handling.",
       "paths": [
         "backend/internal/service/content_moderation.go",
@@ -2626,7 +2622,7 @@
     },
     {
       "name": "approved-v0.1.179-remove-unconditional-sticky-debug-logs",
-      "valid_for_release": "v0.2.26",
+      "valid_for_release": "v0.2.27",
       "exit_condition": "Remove this hotfix when the first stable upstream release removes or explicitly gates the equivalent per-request sticky-session debug logs.",
       "paths": [
         "backend/internal/service/gateway_scheduling.go"
@@ -2634,7 +2630,7 @@
     },
     {
       "name": "approved-v0.1.181-grok-mapping-test-isolation",
-      "valid_for_release": "v0.2.26",
+      "valid_for_release": "v0.2.27",
       "exit_condition": "Remove this hotfix when the first stable upstream release contains equivalent runtime model-mapping isolation in the canonical scheduling test.",
       "paths": [
         "backend/internal/service/openai_model_mapping_test.go"
@@ -2642,7 +2638,7 @@
     },
     {
       "name": "approved-v0.1.182-go-dependency-security-updates",
-      "valid_for_release": "v0.2.26",
+      "valid_for_release": "v0.2.27",
       "exit_condition": "Remove this hotfix when the first stable upstream release uses golang.org/x/image v0.45.0 or later, Testcontainers v0.44.0 or later, github.com/moby/go-archive v0.3.0 or later, and no longer depends on github.com/docker/docker.",
       "paths": [
         "backend/go.mod",
@@ -2654,7 +2650,7 @@
     },
     {
       "name": "approved-v0.2.7-sse-keepalive-test-determinism",
-      "valid_for_release": "v0.2.26",
+      "valid_for_release": "v0.2.27",
       "exit_condition": "Remove this hotfix when the first stable upstream release makes the ordinary-client SSE keepalive test tolerate a comment payload and at least two ticker periods of runner scheduling delay.",
       "paths": [
         "backend/internal/service/gemini_sse_comment_compat_test.go"
@@ -2905,7 +2901,8 @@
         "frontend/src/views/admin/groupsImagePricing.ts",
         "frontend/src/i18n/__tests__/translationHtmlSafety.spec.ts",
         "docs/adr/0022-infinite-canvas-studio.md",
-        "studio/"
+        "studio/",
+        "frontend/src/views/admin/__tests__/GroupsView.openaiForcedTier.spec.ts"
       ]
     },
     {
@@ -3347,7 +3344,10 @@
         "backend/internal/service/gateway_forward_as_chat_completions_ping_test.go",
         "docs/adr/0022-v0219-management-ui.md",
         "docs/upgrades/v0.2.26.md",
-        "docs/upgrades/v0.2.26-change-map.json"
+        "docs/upgrades/v0.2.26-change-map.json",
+        "docs/upgrades/v0.2.27.md",
+        "docs/upgrades/v0.2.27-change-map.json",
+        "backend/internal/securityaudit/prompt_guard_test.go"
       ]
     },
     {

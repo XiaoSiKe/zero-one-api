@@ -42,6 +42,7 @@ deploy/zero-one/state/.env.example
 .release-backups/point/postgres.dump
 .release-backups/point/state-stage/config/runtime.env
 .release-builds/checkout/backend/main.go
+零一中转站-production-backups/point/postgres.dump
 deploy/data/legacy-state
 deploy/postgres_data/legacy-state
 deploy/redis_data/legacy-state'
