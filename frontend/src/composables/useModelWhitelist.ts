@@ -12,7 +12,7 @@ const openaiModels = [
   // GPT-5.6 系列
   'gpt-5.6', 'gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna',
   // GPT-6 系列
-  'gpt-6', 'gpt-6-astra', 'gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6.1-sol', 'gpt-6.1-terra', 'gpt-6-sol', 'gpt-6-luna',
+  'gpt-6', 'gpt-6-astra', 'gpt-6.3-astra', 'gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6.1-sol', 'gpt-6.1-terra', 'gpt-6-sol', 'gpt-6-luna',
   // GPT-5.5 系列
   'gpt-5.5',
   // GPT-5.4 系列
@@ -353,6 +353,7 @@ const openaiPresetMappings = [
   { label: 'GPT-6.1 Sol', from: 'gpt-6.1-sol', to: 'gpt-6.1-sol', color: 'bg-zo-alert-100 text-zo-alert-700 hover:bg-zo-alert-200 dark:bg-zo-alert-900/30 dark:text-zo-alert-400' },
   { label: 'GPT-6 Sol', from: 'gpt-6-sol', to: 'gpt-6-sol', color: 'bg-zo-alert-100 text-zo-alert-700 hover:bg-zo-alert-200 dark:bg-zo-alert-900/30 dark:text-zo-alert-400' },
   { label: 'GPT-5.6 Terra', from: 'gpt-5.6-terra', to: 'gpt-5.6-terra', color: 'bg-zo-signal-100 text-zo-signal-700 hover:bg-zo-signal-200 dark:bg-zo-signal-900/30 dark:text-zo-signal-400' },
+  { label: 'GPT-6.3 Astra', from: 'gpt-6.3-astra', to: 'gpt-6.3-astra', color: 'bg-zo-alert-100 text-zo-alert-700 hover:bg-zo-alert-200 dark:bg-zo-alert-900/30 dark:text-zo-alert-400' },
   { label: 'GPT-6.2 Sol', from: 'gpt-6.2-sol', to: 'gpt-6.2-sol', color: 'bg-zo-alert-100 text-zo-alert-700 hover:bg-zo-alert-200 dark:bg-zo-alert-900/30 dark:text-zo-alert-400' },
   { label: 'GPT-6.2 Astra', from: 'gpt-6.2-astra', to: 'gpt-6.2-astra', color: 'bg-zo-alert-100 text-zo-alert-700 hover:bg-zo-alert-200 dark:bg-zo-alert-900/30 dark:text-zo-alert-400' },
   { label: 'GPT-5.6 Luna', from: 'gpt-5.6-luna', to: 'gpt-5.6-luna', color: 'bg-sky-100 text-sky-700 hover:bg-sky-200 dark:bg-sky-900/30 dark:text-sky-400' },
