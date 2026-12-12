@@ -174,7 +174,7 @@ function baselineWithApprovedBackport() {
   const files = {}
   // Product runtime Dockerfiles and local test Makefiles have permanent ownership.
   // Keep the fixture on untouched upstream files without weakening that ownership.
-  for (const path of ['backend/.golangci.yml', 'backend/Dockerfile', 'backend/.dockerignore']) {
+  for (const path of ['backend/.golangci.yml', 'backend/scripts/resolve-version.sh', 'backend/.dockerignore']) {
     const file = readRepositoryPath(path)
     files[path] = {
       sha256: createHash('sha256').update(file.content).digest('hex'),
@@ -1023,12 +1023,12 @@ test('rejects changed, missing, and non-regular approved backport files', () => 
   const approvedBaseline = baselineWithApprovedBackport()
   const changed = evaluateApprovedBackportContents(approvedBaseline, (path) => {
     const file = readRepositoryPath(path)
-    return path === 'backend/Dockerfile'
+    return path === 'backend/scripts/resolve-version.sh'
       ? { ...file, content: Buffer.concat([file.content, Buffer.from('\n')]) }
       : file
   })
   assert.equal(changed.length, 1)
-  assert.match(changed[0], /backend\/Dockerfile content mismatch/)
+  assert.match(changed[0], /backend\/scripts\/resolve-version\.sh content mismatch/)
 
   const missing = evaluateApprovedBackportContents(approvedBaseline, (path) => {
     if (path === 'backend/.dockerignore') throw new Error('missing')
@@ -1072,12 +1072,12 @@ test('rejects stale or malformed approved backport metadata', () => {
   assert.throws(() => validateBaseline(badCommit), /source_commit must be a lowercase 40-character SHA/)
 
   const badHash = clone()
-  badHash.approved_backports[0].files['backend/Dockerfile'].sha256 = '0'
-  assert.throws(() => validateBaseline(badHash), /sha256 is invalid: backend\/Dockerfile/)
+  badHash.approved_backports[0].files['backend/scripts/resolve-version.sh'].sha256 = '0'
+  assert.throws(() => validateBaseline(badHash), /sha256 is invalid: backend\/scripts\/resolve-version\.sh/)
 
   const badMode = clone()
-  badMode.approved_backports[0].files['backend/Dockerfile'].mode = '100600'
-  assert.throws(() => validateBaseline(badMode), /mode is invalid: backend\/Dockerfile/)
+  badMode.approved_backports[0].files['backend/scripts/resolve-version.sh'].mode = '100600'
+  assert.throws(() => validateBaseline(badMode), /mode is invalid: backend\/scripts\/resolve-version\.sh/)
 
   const duplicate = clone()
   duplicate.approved_backports.push(structuredClone(duplicate.approved_backports[0]))
@@ -1090,7 +1090,7 @@ test('rejects stale or malformed approved backport metadata', () => {
   }
   assert.throws(() => validateBaseline(traversal), /approved backport path is invalid/)
 
-  for (const path of ['README.md', 'Dockerfile', 'deploy/Dockerfile', 'backend/Makefile']) {
+  for (const path of ['README.md', 'Dockerfile', 'backend/Dockerfile', 'deploy/Dockerfile', 'backend/Makefile']) {
     const alreadyAllowed = clone()
     alreadyAllowed.approved_backports[0].files[path] = {
       sha256: '0'.repeat(64),
