@@ -203,6 +203,23 @@ describe('UseKeyModal', () => {
     )
   })
 
+  it('routes Ollama Cloud Codex calls over HTTP and keeps the key outside config.toml', async () => {
+    const wrapper = mount(UseKeyModal, {
+      props: { show: true, apiKey: 'sk-ollama-test', baseUrl: 'https://example.com/v1/', platform: 'ollama_cloud' },
+      global: { stubs: { BaseDialog: { template: '<div><slot /></div>' }, Icon: true } }
+    })
+    const codex = wrapper.findAll('button').find(button => button.text().includes('keys.useKeyModal.cliTabs.codexCli'))
+    await codex!.trigger('click')
+    const [env, config] = wrapper.findAll('pre code').map(block => block.text())
+    expect(env).toContain('export SUB2API_API_KEY="sk-ollama-test"')
+    expect(config).toContain('base_url = "https://example.com/v1"')
+    expect(config).toContain('model = "gpt-oss:120b"')
+    expect(config).toContain('env_key = "SUB2API_API_KEY"')
+    expect(config).toContain('supports_websockets = false')
+    expect(config).not.toContain('sk-ollama-test')
+    wrapper.unmount()
+  })
+
   it('renders Codex custom provider setup through the Grok Responses gateway', async () => {
     const wrapper = mount(UseKeyModal, {
       props: {

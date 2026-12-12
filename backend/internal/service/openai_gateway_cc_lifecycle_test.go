@@ -56,7 +56,7 @@ func TestChatStreamsRespectConfiguredIdleAndCloseBody(t *testing.T) {
 					done <- err
 					return
 				}
-				done <- svc.scanCCStream(c, resp, "test", "test", time.Now(), nil).Err
+				done <- svc.scanCCStream(c, resp, rawChatCompletionsTestAccount(), "model", "test", "test", time.Now(), nil).Err
 			}()
 			select {
 			case err := <-done:

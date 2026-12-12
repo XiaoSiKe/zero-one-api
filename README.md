@@ -1,17 +1,17 @@
-> [!NOTE]
+> [!IMPORTANT]
 > **零一 API** is the branded distribution maintained at
 > [XiaoSiKe/zero-one-api](https://github.com/XiaoSiKe/zero-one-api). `XiaoSiKe`
 > is the GitHub login; `01-Yang` is its display name. Hosting migration does not
 > rewrite upstream authorship or historical release evidence; see the
 > [migration checklist](docs/PRODUCTION_SERVER_CN.md#历史发布索引). Its technical
 > baseline is the stable upstream release
-> [Wei-Shaw/sub2api v0.2.24@5c2982a81b46e2142d0143d2f83c1ce9c4da1d24](https://github.com/Wei-Shaw/sub2api/tree/5c2982a81b46e2142d0143d2f83c1ce9c4da1d24).
+> [Wei-Shaw/sub2api v0.2.28@aa5d53fe81509314f371d53e3b3aa6495ac88b00](https://github.com/Wei-Shaw/sub2api/tree/aa5d53fe81509314f371d53e3b3aa6495ac88b00).
 > This is an independently maintained downstream distribution, currently hosted
 > as a standalone GitHub repository, not a GitHub-native fork. Full upstream
 > history and a read-only `upstream` remote preserve its provenance; see
 > [upstream relationship](docs/OPERATIONS.md#upstream-provenance-and-github-fork-metadata).
-> Only stable upstream tags are synchronized. The original Sub2API documentation,
-> license, and disclaimer continue below unchanged. For Zero One, do not deploy
+> Only stable upstream tags are synchronized. The build uses Go 1.27.5 for security fixes.
+> The original license and disclaimer remain in effect. For Zero One, do not deploy
 > from `upstream/main`, a generic `latest` image, the Admin one-click updater, or
 > the upstream one-click install/overwrite commands shown later in this document.
 
@@ -21,7 +21,7 @@
 
 # Sub2API
 
-[![Go](https://img.shields.io/badge/Go-1.27.4-00ADD8.svg)](https://golang.org/)
+[![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8.svg)](https://golang.org/)
 [![Vue](https://img.shields.io/badge/Vue-3.4+-4FC08D.svg)](https://vuejs.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-336791.svg)](https://www.postgresql.org/)
 [![Redis](https://img.shields.io/badge/Redis-7+-DC382D.svg)](https://redis.io/)
@@ -233,7 +233,7 @@ Community projects that extend or integrate with Sub2API:
 
 | Component | Technology |
 |-----------|------------|
-| Backend | Go 1.27.4, Gin, Ent |
+| Backend | Go 1.27.5, Gin, Ent |
 | Frontend | Vue 3.4+, Vite 5+, TailwindCSS |
 | Database | PostgreSQL 15+ |
 | Cache/Queue | Redis 7+ |

@@ -2,6 +2,7 @@ import { reactive, watchSyncEffect } from 'vue'
 import type { Provider } from '@/api/admin/channelMonitor'
 import type { AccountPlatform, GroupPlatform } from '@/types'
 import { listPlatforms } from './platformCatalog'
+import { PROVIDERS } from './channelMonitor'
 
 // type 别名（而非 interface）以便赋给 Select 组件的 Record<string, unknown>[] 选项类型。
 export type PlatformOption<T extends string = string> = {
@@ -27,7 +28,7 @@ watchSyncEffect(() => {
   const concrete = listPlatforms().map(spec => ({ value: spec.id, label: spec.display_name }))
   CONCRETE_PLATFORM_OPTIONS.splice(0, CONCRETE_PLATFORM_OPTIONS.length, ...concrete)
   const probes = concrete.filter((option): option is PlatformOption<Provider> =>
-    ['anthropic', 'openai', 'gemini', 'antigravity', 'grok', 'kimi', 'zhipu', 'deepseek', 'minimax', 'opencode_go'].includes(option.value)
+    PROVIDERS.some(provider => provider === option.value)
   )
   MONITOR_PLATFORM_OPTIONS.splice(0, MONITOR_PLATFORM_OPTIONS.length, ...probes)
   GROUP_PLATFORM_OPTIONS.splice(0, GROUP_PLATFORM_OPTIONS.length, ...concrete, {

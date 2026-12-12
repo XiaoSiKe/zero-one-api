@@ -14,7 +14,7 @@ const jobGuards = {
     'sync-version-file': `${upstreamOnly} && needs.release.result == 'success'`,
   },
   'cla.yml': {
-    'cla-check': `${upstreamOnly} && ( github.event_name == 'issue_comment' || (github.event_name == 'pull_request_target' && github.event.action != 'closed') )`,
+    'cla-check': `${upstreamOnly} && ( ( github.event_name == 'issue_comment' && github.event.issue.pull_request && ( github.event.comment.body == 'recheck' || github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA' ) ) || ( github.event_name == 'pull_request_target' && github.event.action != 'closed' ) )`,
     'cla-lock': `${upstreamOnly} && github.event_name == 'pull_request_target' && github.event.action == 'closed' && github.event.pull_request.merged == true`,
   },
 }
