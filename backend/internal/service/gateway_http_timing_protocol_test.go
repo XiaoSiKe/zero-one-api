@@ -42,10 +42,10 @@ func TestHTTPVisibleTimingAcrossProtocolAdapters(t *testing.T) {
 			return svc.streamRawChatCompletions(c, r, account, "model", "model", "model", nil, nil, time.Now(), 0)
 		}},
 		{"Chat to Responses", chat, func(c *gin.Context, r *http.Response) (*OpenAIForwardResult, error) {
-			return svc.streamChatCompletionsAsResponses(c, r, "model", nil, nil, false, nil, "model", "model", nil, nil, time.Now())
+			return svc.streamChatCompletionsAsResponses(c, r, account, "model", nil, nil, false, nil, "model", "model", nil, nil, time.Now())
 		}},
 		{"Chat to Messages", chat, func(c *gin.Context, r *http.Response) (*OpenAIForwardResult, error) {
-			return svc.streamChatCompletionsAsAnthropic(c, r, "model", "model", "model", nil, nil, time.Now())
+			return svc.streamChatCompletionsAsAnthropic(c, r, account, "model", "model", "model", nil, nil, time.Now())
 		}},
 		{"native Anthropic to Chat", miniAnthropicSSEStream(), func(c *gin.Context, r *http.Response) (*OpenAIForwardResult, error) {
 			return svc.handleCCStreamingFromNativeAnthropic(r, c, "model", "model", "model", nil, time.Now())
@@ -80,6 +80,40 @@ func TestHTTPVisibleTimingAcrossProtocolAdapters(t *testing.T) {
 					require.GreaterOrEqual(t, *first, 200)
 				} else {
 					require.Nil(t, first, "preambles or upstream-only drain must not become a visible token")
+				}
+			})
+		}
+	}
+}
+
+func TestGeminiOpenAIStreamingFirstOutput(t *testing.T) {
+	svc := &GeminiMessagesCompatService{cfg: &config.Config{}}
+	for name, protocol := range map[string]geminiOpenAIProtocol{
+		"Responses": geminiOpenAIProtocolResponses,
+		"Chat":      geminiOpenAIProtocolChatCompletions,
+	} {
+		for _, mode := range []string{"visible", "empty", "flush failure"} {
+			t.Run(name+"/"+mode, func(t *testing.T) {
+				c := timedHTTPContext(newOpenAIResponseFlushRecorder())
+				if mode == "flush failure" {
+					c.Writer = &failedTimingFlusher{c.Writer}
+				}
+				body := "data: {\"usageMetadata\":{\"promptTokenCount\":7}}\n\n" +
+					"data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Hello\"}]},\"finishReason\":\"STOP\"}]}\n\n"
+				if mode == "empty" {
+					body = strings.ReplaceAll(body, "Hello", "")
+				}
+				resp := &http.Response{Body: io.NopCloser(strings.NewReader(body))}
+				defer resp.Body.Close()
+				result, err := svc.handleOpenAIStreamingResponseFromGemini(c.Request.Context(), c, resp, time.Now(), "gemini", false, geminiOpenAIForwardOptions{protocol: protocol})
+				require.NoError(t, err)
+				require.Equal(t, mode == "flush failure", result.clientDisconnect)
+				first := gatewaytiming.FromContext(c.Request.Context()).Snapshot().FirstOutputMs
+				if mode == "visible" {
+					require.NotNil(t, first)
+					require.GreaterOrEqual(t, *first, 200)
+				} else {
+					require.Nil(t, first)
 				}
 			})
 		}

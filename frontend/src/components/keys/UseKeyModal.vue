@@ -370,6 +370,12 @@ const clientTabs = computed((): TabConfig[] => {
         { id: 'codex', label: t('keys.useKeyModal.cliTabs.codexCli'), icon: TerminalIcon },
         { id: 'opencode', label: t('keys.useKeyModal.cliTabs.opencode'), icon: TerminalIcon }
       ]
+    case 'ollama_cloud':
+      return [
+        { id: 'claude', label: t('keys.useKeyModal.cliTabs.claudeCode'), icon: TerminalIcon },
+        { id: 'codex', label: t('keys.useKeyModal.cliTabs.codexCli'), icon: TerminalIcon },
+        { id: 'opencode', label: t('keys.useKeyModal.cliTabs.opencode'), icon: TerminalIcon }
+      ]
     case 'typesafe':
       return [{ id: 'systemone', label: t('keys.useKeyModal.cliTabs.systemOne'), icon: TerminalIcon }]
     default:
@@ -427,6 +433,10 @@ const platformDescription = computed(() => {
         return t('keys.useKeyModal.grok.codexDescription')
       }
       return t('keys.useKeyModal.grok.description')
+    case 'ollama_cloud':
+      return activeClientTab.value === 'codex'
+        ? t('keys.useKeyModal.ollamaCloud.description')
+        : t('keys.useKeyModal.description')
     case 'typesafe':
       return t('keys.useKeyModal.typesafe.description')
     default:
@@ -466,6 +476,10 @@ const platformNote = computed(() => {
         return t('keys.useKeyModal.grok.noteWindows')
       }
       return t('keys.useKeyModal.grok.note')
+    case 'ollama_cloud':
+      return activeClientTab.value === 'codex'
+        ? t('keys.useKeyModal.ollamaCloud.note')
+        : t('keys.useKeyModal.note')
     case 'typesafe':
       return t('keys.useKeyModal.typesafe.note')
     default:
@@ -558,6 +572,10 @@ const currentFiles = computed((): FileConfig[] => {
         return generateGrokCodexFiles(apiBase, apiKey)
       }
       return generateGrokFiles(apiBase, apiKey)
+    case 'ollama_cloud':
+      return activeClientTab.value === 'codex'
+        ? generateOllamaCodexFiles(apiBase, apiKey)
+        : generateAnthropicFiles(baseRoot, apiKey)
     default:
       return generateAnthropicFiles(baseUrl, apiKey)
   }
@@ -952,6 +970,30 @@ image_edit_model_override = "grok-imagine-edit"
       path: joinConfigPath(configDir, 'config.toml', isWindowsPath),
       content: configContent,
       hint: t('keys.useKeyModal.grok.configTomlHint')
+    }
+  ]
+}
+
+function generateOllamaCodexFiles(baseUrl: string, apiKey: string): FileConfig[] {
+  const windows = activeTab.value === 'windows'
+  const configDir = windows ? '%userprofile%\\.codex' : '~/.codex'
+  return [
+    {
+      path: windows ? 'PowerShell' : 'Terminal',
+      content: windows ? `$env:SUB2API_API_KEY="${apiKey}"` : `export SUB2API_API_KEY="${apiKey}"`
+    },
+    {
+      path: joinConfigPath(configDir, 'config.toml', windows),
+      content: `model_provider = "sub2api"
+model = "gpt-oss:120b"
+
+[model_providers.sub2api]
+name = "Sub2API Ollama Cloud"
+base_url = ${JSON.stringify(baseUrl)}
+env_key = "SUB2API_API_KEY"
+wire_api = "responses"
+requires_openai_auth = false
+supports_websockets = false`
     }
   ]
 }

@@ -6,6 +6,7 @@ import MonitorFormDialog from '@/components/admin/monitor/MonitorFormDialog.vue'
 import {
   DEFAULT_GROK_ENDPOINT,
   DEFAULT_GROK_MODEL,
+  DEFAULT_OLLAMA_CLOUD_ENDPOINT,
   PROVIDERS,
   PROVIDER_GROK,
 } from '@/constants/channelMonitor'
@@ -90,6 +91,9 @@ describe('channel monitor Grok provider', () => {
     await flushPromises()
 
     expect(PROVIDERS).toContain(PROVIDER_GROK)
+    // Provider grid mirrors the full backend oneof list (migration 243 CHECK):
+    // openai/anthropic/gemini/grok/antigravity/kimi/zhipu/deepseek/minimax/
+    // opencode_go/ollama_cloud.
     const providerButtons = wrapper.findAll('[data-testid^="monitor-provider-"]')
     expect(providerButtons).toHaveLength(PROVIDERS.length)
     expect(wrapper.find('[data-testid="monitor-provider-minimax"]').exists()).toBe(true)
@@ -117,6 +121,17 @@ describe('channel monitor Grok provider', () => {
     await wrapper.get('[data-testid="monitor-provider-openai"]').trigger('click')
     expect((endpoint.element as HTMLInputElement).value).toBe('https://gateway.example.com')
     expect((model.element as HTMLInputElement).value).toBe('grok-custom')
+  })
+
+  it('offers Ollama Cloud and prefills its active probe endpoint', async () => {
+    const wrapper = mountDialog()
+    await flushPromises()
+    await wrapper.get('[data-testid="monitor-provider-ollama_cloud"]').trigger('click')
+    const endpoint = wrapper.get('[data-testid="monitor-endpoint"]').element as HTMLInputElement
+    expect(endpoint.value).toBe(DEFAULT_OLLAMA_CLOUD_ENDPOINT)
+    await wrapper.get('[data-testid="monitor-provider-anthropic"]').trigger('click')
+    expect(endpoint.value).toBe('')
+    wrapper.unmount()
   })
 
   it('prefills only empty Grok fields and preserves existing provider values', async () => {
