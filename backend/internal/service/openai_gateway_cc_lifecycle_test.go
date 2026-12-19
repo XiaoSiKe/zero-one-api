@@ -61,6 +61,13 @@ func TestChatStreamsRespectConfiguredIdleAndCloseBody(t *testing.T) {
 			select {
 			case err := <-done:
 				require.ErrorContains(t, err, "stream data interval timeout")
+				require.ErrorIs(t, err, errAnthropicNativeStreamIdle)
+				if raw {
+					var failover *UpstreamFailoverError
+					require.ErrorAs(t, err, &failover)
+					require.True(t, failover.ShouldRetryNextAccount())
+					require.False(t, c.Writer.Written())
+				}
 			case <-time.After(3 * time.Second):
 				_ = reader.Close()
 				<-done

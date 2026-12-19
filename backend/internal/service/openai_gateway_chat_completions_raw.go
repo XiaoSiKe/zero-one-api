@@ -498,7 +498,12 @@ func (s *OpenAIGatewayService) streamRawChatCompletions(
 		)
 		if !clientOutputStarted {
 			// 响应头尚未提交：可以透明换号重试，客户端不会看到半截流。
-			return nil, newOpenAIRawStreamTruncatedFailoverError(c, account, requestID, cause)
+			failover := newOpenAIRawStreamTruncatedFailoverError(c, account, requestID, cause)
+			if errors.Is(cause, errAnthropicNativeStreamIdle) {
+				// Keep the timeout observable without losing the handler's typed retry signal.
+				return nil, fmt.Errorf("%w: %w", failover, cause)
+			}
+			return nil, failover
 		}
 		// 已写出语义字节：无法再 failover，改为带类型的上游错误。handler 会据此
 		// 补发 SSE error 帧并把本次请求计入 SLA 失败。
