@@ -151,6 +151,8 @@ test('all account platform choices remain readable and touchable at 320px', asyn
   await openSurface(page, '/admin/accounts', 'accounts')
   await page.getByRole('button', { name: '添加账号', exact: true }).click()
   const choices = page.locator('.account-platform-options > button')
+  // The dialog enters at 95% scale. Measure the controls at their final touch size.
+  await expect(page.locator('.modal-content').filter({ has: choices })).toHaveCSS('transform', 'none')
   expect(await choices.count()).toBeGreaterThan(9)
   for (const choice of await choices.all()) {
     const box = await choice.boundingBox()
