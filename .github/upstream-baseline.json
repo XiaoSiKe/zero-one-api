@@ -2737,7 +2737,7 @@
     {
       "name": "approved-v0.1.182-go-dependency-security-updates",
       "valid_for_release": "v0.2.30",
-      "exit_condition": "Remove this hotfix when the first stable upstream release uses golang.org/x/image v0.45.0 or later, Testcontainers v0.44.0 or later, github.com/moby/go-archive v0.3.0 or later, and no longer depends on github.com/docker/docker.",
+      "exit_condition": "Remove this hotfix when the first stable upstream release uses golang.org/x/image v0.45.0 or later, Testcontainers v0.44.0 or later, github.com/moby/go-archive v0.3.0 or later, OpenTelemetry Go core and trace v1.47.0 or later, and no longer depends on github.com/docker/docker.",
       "paths": [
         "backend/go.mod",
         "backend/go.sum",
