@@ -959,7 +959,34 @@ test('keeps security manifests protected without pretending they are upstream ba
   assert.ok(supportedPreview.paths.includes('frontend/package.json'))
   assert.ok(supportedPreview.paths.includes('frontend/pnpm-lock.yaml'))
   assert.ok(supportedPreview.paths.includes('frontend/pnpm-workspace.yaml'))
-  assert.deepEqual(baseline.approved_backports, [])
+  // Only the reviewed Go fixes may enter the backport registry. Dependency
+  // manifests keep their own owners even when a release carries backports.
+  const pathsByPR = baseline.approved_backports.map(({ source_pull_request, files }) => [
+    source_pull_request, Object.keys(files).sort(),
+  ]).sort(([a], [b]) => a - b)
+  assert.deepEqual(pathsByPR, [
+    [9553, [
+      'backend/internal/service/account.go',
+      'backend/internal/service/account_header_override.go',
+      'backend/internal/service/account_mapping_concurrent_test.go',
+    ]],
+    [9554, [
+      'backend/internal/handler/image_task_handler_test.go',
+      'backend/internal/repository/image_task_store.go',
+      'backend/internal/repository/image_task_terminal_test.go',
+      'backend/internal/service/image_storage_settings_test.go',
+      'backend/internal/service/image_task.go',
+      'backend/internal/service/image_task_test.go',
+    ]],
+    [9581, [
+      'backend/internal/pkg/websearch/manager.go',
+      'backend/internal/pkg/websearch/manager_client_cache_test.go',
+    ]],
+    [9600, [
+      'backend/internal/handler/async_video_billing_test.go',
+      'backend/internal/handler/grok_media.go',
+    ]],
+  ])
 })
 
 test('requires the stable tag to peel to the pinned baseline commit', () => {
