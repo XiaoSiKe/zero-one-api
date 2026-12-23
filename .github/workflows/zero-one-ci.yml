@@ -419,7 +419,7 @@ jobs:
   shell:
     needs: [upstream-boundary]
     if: always()
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 15
     env:
       IMPACT_REQUIRED: ${{ needs.upstream-boundary.outputs.shell }}
