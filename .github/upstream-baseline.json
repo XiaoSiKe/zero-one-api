@@ -9,7 +9,96 @@
     "product_commit": "19678a23a1439bc48c113933258ba736ba115ba4",
     "merge_commit": "553f5856265103f55e727bbd2e6fdf0596c2dc1f"
   },
-  "approved_backports": [],
+  "approved_backports": [
+    {
+      "source_repository": "Wei-Shaw/sub2api",
+      "source_pull_request": 9600,
+      "source_commit": "67ec534f931300819f6ec1d56c2403ad206344f4",
+      "valid_for_release": "v0.2.30",
+      "exit_condition": "Remove when the stable baseline includes mandatory video billing delivery and bounded claim release and the corresponding regression tests pass.",
+      "files": {
+        "backend/internal/handler/async_video_billing_test.go": {
+          "sha256": "68b89536195f12f0093edd233fbcbf55f7d49dd15b165bcdb6b668317ff12643",
+          "mode": "100644"
+        },
+        "backend/internal/handler/grok_media.go": {
+          "sha256": "84b5d341ea6c9e809ca96d2beaacf83023c314f7656e8c2681dcb8bc342c0597",
+          "mode": "100644"
+        }
+      }
+    },
+    {
+      "source_repository": "Wei-Shaw/sub2api",
+      "source_pull_request": 9581,
+      "source_commit": "74505a3caa61e47fdda3e55b48520c74983407c8",
+      "valid_for_release": "v0.2.30",
+      "exit_condition": "Remove when the stable baseline includes idle connection cleanup on web search client eviction and the corresponding regression tests pass.",
+      "files": {
+        "backend/internal/pkg/websearch/manager.go": {
+          "sha256": "692f3354e550b9e9235858f2972e88823d6e0f0997c46621113029bc51c0246a",
+          "mode": "100644"
+        },
+        "backend/internal/pkg/websearch/manager_client_cache_test.go": {
+          "sha256": "23eb0baf78578d9a490f04dc48de514eee80dd50be7f097aa607aab56fb8ef66",
+          "mode": "100644"
+        }
+      }
+    },
+    {
+      "source_repository": "Wei-Shaw/sub2api",
+      "source_pull_request": 9554,
+      "source_commit": "539a9c6ce7a5188c7cdcf86829d09fdd61b2584b",
+      "valid_for_release": "v0.2.30",
+      "exit_condition": "Remove when the stable baseline includes atomic image task completion and upload claims and the corresponding regression tests pass.",
+      "files": {
+        "backend/internal/handler/image_task_handler_test.go": {
+          "sha256": "abaaae037611d6282c0fba7019121c0a0a4b55b0275ae96fea6f15ec29cc4427",
+          "mode": "100644"
+        },
+        "backend/internal/repository/image_task_store.go": {
+          "sha256": "b885b9765c20348ccb4e2edc2186cf2f40c550a9957e6e748397f3b3cc4f36bc",
+          "mode": "100644"
+        },
+        "backend/internal/repository/image_task_terminal_test.go": {
+          "sha256": "742da7574d2ac66826fcdd8a8b1a7ac92bd42afa7435019fea66a09e7a077fd1",
+          "mode": "100644"
+        },
+        "backend/internal/service/image_storage_settings_test.go": {
+          "sha256": "37b31446a7b0dc634602ff19d8c29e9fa53ea6bd13c9b4c4cf6251128c60b32f",
+          "mode": "100644"
+        },
+        "backend/internal/service/image_task.go": {
+          "sha256": "1e3637d5c0407430020a5ae4e52e864a0cfb4d3bc4e720237ef6a67221ea4add",
+          "mode": "100644"
+        },
+        "backend/internal/service/image_task_test.go": {
+          "sha256": "43be7c24c454a74150b6cf71a179613240e3b864de49bc7055381cafeae2b329",
+          "mode": "100644"
+        }
+      }
+    },
+    {
+      "source_repository": "Wei-Shaw/sub2api",
+      "source_pull_request": 9553,
+      "source_commit": "d8e314958c39f794efb9ee8a11c5aace23fed62c",
+      "valid_for_release": "v0.2.30",
+      "exit_condition": "Remove when the stable baseline includes concurrent account mapping and header cache protection and the corresponding regression tests pass.",
+      "files": {
+        "backend/internal/service/account.go": {
+          "sha256": "d79ad9501e625a995e77d74241c517f580c7913a8c6a67904d5e53ee9bb6eff7",
+          "mode": "100644"
+        },
+        "backend/internal/service/account_header_override.go": {
+          "sha256": "315a2204149667535b1ab95102ce85c29d542cf834675dc6643a2e5a52001d75",
+          "mode": "100644"
+        },
+        "backend/internal/service/account_mapping_concurrent_test.go": {
+          "sha256": "11edc56725c8194557a3b7d9c97a8c7298048197848a1fb1b76d69414efb0994",
+          "mode": "100644"
+        }
+      }
+    }
+  ],
   "preserve_bytes_on_upstream_sync": [
     "deploy/zero-one/recovered-frontend/console/assets/cn-provider-shell-v10/",
     "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v8/",
