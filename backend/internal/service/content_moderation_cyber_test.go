@@ -272,9 +272,11 @@ func TestRecordCyberPolicyEvent_RuntimeSnapshotRefreshFailureKeepsStaleScope(t *
 		SettingKeyRiskControlEnabled:      "true",
 		SettingKeyContentModerationConfig: `{"all_groups":true,"model_filter":{"type":"include","models":["gpt-5"]}}`,
 	}}
-	svc := NewContentModerationService(settingRepo, repo, nil, nil, nil, nil, nil, nil)
+	// Only the event should trigger a refresh. Background workers also read
+	// the snapshot and can race with the injected expiry or failure.
+	svc := runtimeCacheTestService(settingRepo, time.Minute)
+	svc.repo = repo
 	t.Cleanup(svc.Stop)
-	svc.runtimeCacheTTL.Store(int64(time.Minute))
 
 	_, err := svc.loadRuntimeSnapshot(context.Background())
 	require.NoError(t, err)
@@ -295,6 +297,9 @@ func TestRecordCyberPolicyEvent_RuntimeSnapshotRefreshFailureKeepsStaleScope(t *
 		_, calls := settingRepo.calls()
 		return calls == 2
 	}, time.Second, time.Millisecond)
+	svc.waitRuntimeRefresh()
+	require.True(t, svc.runtimeRefreshDeferred())
+	require.Same(t, &expired, svc.runtimeSnapshot.Load())
 	getValue, getMultiple := settingRepo.calls()
 	require.Zero(t, getValue)
 	require.Equal(t, 2, getMultiple)
