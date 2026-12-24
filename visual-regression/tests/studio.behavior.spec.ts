@@ -51,6 +51,17 @@ test('creates nodes, undoes/redoes, reloads, exports and imports a real canvas',
   await page.getByRole('button', { name: '撤销', exact: true }).click()
   await expect(page.getByRole('button', { name: '重做', exact: true })).toBeEnabled()
   await page.getByRole('button', { name: '重做', exact: true }).click()
+  if (testInfo.project.name === 'chromium-mobile') {
+    // When selection tools disappear Chromium can leave the dock partially
+    // scrolled. Exercise both ends and capture the normal starting position.
+    const dock = page.locator('[data-canvas-bottom-toolbar]')
+    await expect(dock.getByRole('button', { name: '删除选中', exact: true })).toHaveCount(0)
+    for (const name of ['清空画布', '移动']) {
+      const action = dock.getByRole('button', { name, exact: true })
+      await action.scrollIntoViewIfNeeded()
+      await expect(action).toBeInViewport({ ratio: 1 })
+    }
+  }
   await expect(page).toHaveScreenshot(`studio-project-${testInfo.project.name}.png`)
   await page.getByRole('button', { name: '打开画布菜单', exact: true }).click()
   const downloaded = page.waitForEvent('download')
