@@ -5,11 +5,15 @@ import (
 	"errors"
 	"log/slog"
 	"math/rand/v2"
+	"strconv"
 	"sync"
 	"time"
 
 	"github.com/alitto/pond/v2"
+	"github.com/google/uuid"
 )
+
+const channelMonitorCheckLockKeyPrefix = "channel_monitor:check:"
 
 // MonitorScheduler 调度器接口，供 ChannelMonitorService 在 CRUD 时回调，
 // 用 setter 注入避免 service ↔ runner 的 wire 依赖环。
@@ -63,6 +67,10 @@ type ChannelMonitorRunner struct {
 	// 防止单次检测耗时 > interval 时同一 monitor 被并发执行。
 	inFlight   map[int64]struct{}
 	inFlightMu sync.Mutex
+
+	// lockCache 在新旧 worker 切换或多副本部署间认领每轮检测，避免同一周期重复探测。
+	lockCache  LeaderLockCache
+	instanceID string
 }
 
 // scheduledMonitor 单个监控的运行时上下文。
@@ -73,6 +81,7 @@ type scheduledMonitor struct {
 	jitter       time.Duration // 每轮 ± [0, jitter] 的均匀随机偏移；0 = 固定间隔
 	initialDelay time.Duration // 仅启动恢复时错开首次检测；CRUD 调度保持立即触发
 	cancel       context.CancelFunc
+	forceFirst   bool // 管理端新建/修改触发 Schedule 时首次探测不受跨实例认领限制
 }
 
 // nextDelay 计算下一次触发的等待时长：interval ± [0, jitter] 的均匀随机偏移。
@@ -88,6 +97,15 @@ func (t *scheduledMonitor) nextDelay() time.Duration {
 		d = floor
 	}
 	return d
+}
+
+// claimTTL 比最短触发间隔略短，保证本实例下一轮不会被自己的锁挡住，而重叠期内其他实例会跳过本轮。
+func (t *scheduledMonitor) claimTTL() time.Duration {
+	minDelay := t.interval - t.jitter
+	if floor := monitorMinIntervalSeconds * time.Second; minDelay < floor {
+		minDelay = floor
+	}
+	return minDelay * 9 / 10
 }
 
 // NewChannelMonitorRunner 构造调度器。Start 在 wire 中调用一次。
@@ -110,7 +128,16 @@ func newChannelMonitorRunner(svc monitorRunnerSvc, settingService *SettingServic
 		parentCancel:   cancel,
 		tasks:          make(map[int64]*scheduledMonitor),
 		inFlight:       make(map[int64]struct{}),
+		instanceID:     uuid.NewString(),
 	}
+}
+
+// SetLeaderLock 注入跨实例检测认领锁，须在 Start 之前调用；nil 时不做跨实例协调。
+func (r *ChannelMonitorRunner) SetLeaderLock(lockCache LeaderLockCache) {
+	if r == nil {
+		return
+	}
+	r.lockCache = lockCache
 }
 
 // Start 加载所有 enabled monitor 并为每个建立独立定时任务。
@@ -143,7 +170,7 @@ func (r *ChannelMonitorRunner) Start() {
 	}
 	for i, m := range enabled {
 		initialDelay := time.Duration(i) * staggerWindow / time.Duration(len(enabled))
-		r.schedule(m, initialDelay)
+		r.schedule(m, initialDelay, false)
 	}
 	slog.Info("channel_monitor: runner started", "scheduled_tasks", len(enabled))
 }
@@ -153,12 +180,12 @@ func (r *ChannelMonitorRunner) Start() {
 //   - 已存在的任务会先被取消再重建（适用于 IntervalSeconds 变更场景）
 //   - 新任务立即触发首次检测，之后按 IntervalSeconds 周期触发
 func (r *ChannelMonitorRunner) Schedule(m *ChannelMonitor) {
-	r.schedule(m, 0)
+	r.schedule(m, 0, true)
 }
 
 // schedule 创建（或重置）任务。initialDelay 只供 Start 错开启动恢复任务；
 // 外部 Schedule 始终传 0，保持新建、启用或编辑后立即检测。
-func (r *ChannelMonitorRunner) schedule(m *ChannelMonitor, initialDelay time.Duration) {
+func (r *ChannelMonitorRunner) schedule(m *ChannelMonitor, initialDelay time.Duration, forceFirst bool) {
 	if r == nil || m == nil {
 		return
 	}
@@ -205,6 +232,7 @@ func (r *ChannelMonitorRunner) schedule(m *ChannelMonitor, initialDelay time.Dur
 		jitter:       jitter,
 		initialDelay: initialDelay,
 		cancel:       cancel,
+		forceFirst:   forceFirst,
 	}
 	r.tasks[m.ID] = task
 	r.wg.Add(1)
@@ -264,7 +292,7 @@ func (r *ChannelMonitorRunner) runScheduled(ctx context.Context, task *scheduled
 		case <-timer.C:
 		}
 	}
-	r.fire(ctx, task)
+	r.fire(ctx, task, task.forceFirst)
 
 	timer := time.NewTimer(task.nextDelay())
 	defer timer.Stop()
@@ -273,15 +301,15 @@ func (r *ChannelMonitorRunner) runScheduled(ctx context.Context, task *scheduled
 		case <-ctx.Done():
 			return
 		case <-timer.C:
-			r.fire(ctx, task)
+			r.fire(ctx, task, false)
 			timer.Reset(task.nextDelay())
 		}
 	}
 }
 
-// fire 提交一次检测到 worker 池。功能开关关闭时跳过本次（不取消任务，
-// 重新启用时立即恢复）；池满或重复在飞时也跳过。
-func (r *ChannelMonitorRunner) fire(ctx context.Context, task *scheduledMonitor) {
+// fire 提交一次检测到 worker 池。功能开关关闭、已被其他实例认领（非 force）、
+// 池满或重复在飞时跳过本次。
+func (r *ChannelMonitorRunner) fire(ctx context.Context, task *scheduledMonitor, force bool) {
 	if ctx.Err() != nil {
 		return
 	}
@@ -290,6 +318,11 @@ func (r *ChannelMonitorRunner) fire(ctx context.Context, task *scheduledMonitor)
 		if !rt.ActiveProbesAllowed() {
 			return
 		}
+	}
+	if claimed := r.claimCheck(ctx, task); !claimed && !force {
+		slog.Debug("channel_monitor: skip, check claimed by another instance",
+			"monitor_id", task.id, "name", task.name)
+		return
 	}
 	if !r.tryAcquireInFlight(task.id) {
 		slog.Debug("channel_monitor: skip already in-flight",
@@ -304,6 +337,22 @@ func (r *ChannelMonitorRunner) fire(ctx context.Context, task *scheduledMonitor)
 		slog.Warn("channel_monitor: worker pool full, skip submission",
 			"monitor_id", task.id, "name", task.name)
 	}
+}
+
+func (r *ChannelMonitorRunner) claimCheck(ctx context.Context, task *scheduledMonitor) bool {
+	if r.lockCache == nil {
+		return true
+	}
+	lockCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	key := channelMonitorCheckLockKeyPrefix + strconv.FormatInt(task.id, 10)
+	ok, err := r.lockCache.TryAcquireLeaderLock(lockCtx, key, r.instanceID, task.claimTTL())
+	if err != nil {
+		slog.Debug("channel_monitor: claim failed, checking anyway",
+			"monitor_id", task.id, "error", err)
+		return true
+	}
+	return ok
 }
 
 // tryAcquireInFlight 原子地占用 monitor 的 in-flight 槽。
