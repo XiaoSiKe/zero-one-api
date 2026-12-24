@@ -52,7 +52,7 @@ export default {
           enabled: '启用风控中心',
           enabledHint: '关闭后管理员侧边栏入口隐藏，网关内容审计不会执行。',
           cyberSessionBlock: 'cyber 会话自动屏蔽',
-          cyberSessionBlockHint: '开启后,被上游网络安全策略(cyber_policy)拦截的会话将在 TTL 内被本地屏蔽,不再发往上游。仅屏蔽该会话,不影响同 Key 其他会话。',
+          cyberSessionBlockHint: '开启后，被上游网络安全策略（cyber_policy / Claude Safeguard）拦截的会话将在 TTL 内被本地屏蔽，不再发往上游。仅屏蔽该会话，不影响同 Key 其他会话。',
           cyberSessionBlockTTL: '屏蔽时长(秒)',
         },
         affiliate: {
@@ -1419,7 +1419,7 @@ export default {
     // Error Passthrough Rules
     errorPassthrough: {
       title: '错误透传规则',
-      description: '配置上游错误如何返回给客户端',
+      description: '配置上游错误和混合分组无可用账号时的返回内容',
       createRule: '创建规则',
       editRule: '编辑规则',
       deleteRule: '删除规则',
@@ -1465,7 +1465,7 @@ export default {
         errorCodesHint: '多个错误码用逗号分隔',
         keywords: '关键词',
         keywordsPlaceholder: '每行一个关键词\ncontext limit\nmodel not supported',
-        keywordsHint: '每行一个关键词，不区分大小写',
+        keywordsHint: '每行一个关键词，不区分大小写。填写 composite_no_available_accounts 可让此规则仅匹配混合分组选不到账号的 503。',
         matchMode: '匹配模式',
         platforms: '适用平台',
         platformsHint: '不选择表示适用于所有平台',

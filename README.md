@@ -1,3 +1,21 @@
+<h1 align="center"><img src="assets/logo.svg" alt="Sub2API Logo" width="36" /> 零一 API · Sub2API</h1>
+
+<p align="center">An AI API gateway for subscription quota distribution</p>
+
+<div align="center">
+
+[![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8.svg)](https://golang.org/)
+[![Vue](https://img.shields.io/badge/Vue-3.4+-4FC08D.svg)](https://vuejs.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-336791.svg)](https://www.postgresql.org/)
+[![Redis](https://img.shields.io/badge/Redis-7+-DC382D.svg)](https://redis.io/)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](https://www.docker.com/)
+
+</div>
+
+<p align="center"><a href="https://trendshift.io/repositories/21823" target="_blank"><img src="https://trendshift.io/api/badge/repositories/21823" alt="Wei-Shaw%2Fsub2api | Trendshift" width="250" height="55"/></a></p>
+
+<p align="center">English · <a href="README_CN.md">中文</a> · <a href="README_JA.md">日本語</a></p>
+
 > [!IMPORTANT]
 > **零一 API** is the branded distribution maintained at
 > [XiaoSiKe/zero-one-api](https://github.com/XiaoSiKe/zero-one-api). `XiaoSiKe`
@@ -5,7 +23,7 @@
 > rewrite upstream authorship or historical release evidence; see the
 > [migration checklist](docs/PRODUCTION_SERVER_CN.md#历史发布索引). Its technical
 > baseline is the stable upstream release
-> [Wei-Shaw/sub2api v0.2.29@b0d97176144fddc6e860a011bb43e10397650165](https://github.com/Wei-Shaw/sub2api/tree/b0d97176144fddc6e860a011bb43e10397650165).
+> [Wei-Shaw/sub2api v0.2.32@998890b2d8841464191cea06a297b27d39adb2f6](https://github.com/Wei-Shaw/sub2api/tree/998890b2d8841464191cea06a297b27d39adb2f6).
 > This is an independently maintained downstream distribution, currently hosted
 > as a standalone GitHub repository, not a GitHub-native fork. Full upstream
 > history and a read-only `upstream` remote preserve its provenance; see
@@ -14,26 +32,6 @@
 > The original license and disclaimer remain in effect. For Zero One, do not deploy
 > from `upstream/main`, a generic `latest` image, the Admin one-click updater, or
 > the upstream one-click install/overwrite commands shown later in this document.
-
-<div align="center">
-
-<img src="assets/logo.svg" alt="Sub2API Logo" width="128" />
-
-# Sub2API
-
-[![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8.svg)](https://golang.org/)
-[![Vue](https://img.shields.io/badge/Vue-3.4+-4FC08D.svg)](https://vuejs.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-336791.svg)](https://www.postgresql.org/)
-[![Redis](https://img.shields.io/badge/Redis-7+-DC382D.svg)](https://redis.io/)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](https://www.docker.com/)
-
-<a href="https://trendshift.io/repositories/21823" target="_blank"><img src="https://trendshift.io/api/badge/repositories/21823" alt="Wei-Shaw%2Fsub2api | Trendshift" width="250" height="55"/></a>
-
-**AI API Gateway Platform for Subscription Quota Distribution**
-
-English | [中文](README_CN.md) | [日本語](README_JA.md)
-
-</div>
 
 ## ⚠️ Important Notice
 
@@ -53,9 +51,9 @@ Please read the following carefully before using this project:
 
 <p align="center"><a href="https://wandapi.com/go/sub2api"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/partners/banners/wandapi-en-dark.svg"><img src="assets/partners/banners/wandapi-en.svg" alt="WandAPI" width="100%"></picture></a></p>
 
-**[WandAPI](https://wandapi.com/go/sub2api)** — an enterprise-grade, stable AI model API gateway built by a core contributor to this project. One API key gives you access to Claude, GPT, Gemini and other leading models, natively compatible with the OpenAI and Anthropic protocols, so Claude Code, Codex and your existing SDKs work by simply changing the Base URL. Real-time routing by latency and upstream health with millisecond-level automatic failover keeps requests online, backed by 99.99% service availability. Pay as you go, with per-request token and cost breakdowns.
+**[WandAPI](https://wandapi.com/go/sub2api)** — an enterprise-grade AI model API gateway built by a core contributor to this project, dedicated to providing developers with high-quality, highly reliable AI model services. **Committed to genuine model fidelity — no dilution, no quality degradation, and no model substitution — ensuring every call delivers the model's true capability.** One API key gives you access to 30+ leading global models including Claude, GPT, and Gemini, with deep integration for popular AI coding tools like Claude Code and Codex. Whether for large-scale refactoring, long-context reasoning, or extended autonomous agent coding, you get a consistently stable model experience. Multi-channel smart routing and millisecond-level automatic failover keep high-intensity AI coding and enterprise production workloads running smoothly.
 
-**Free trial credits**: sign up via [this exclusive link](https://wandapi.com/go/sub2api) to claim free trial credits.
+🎁 **Exclusive Offer**: Sign up via [this exclusive link](https://wandapi.com/go/sub2api) to claim free trial credits and experience the model quality firsthand.
 
 ---
 
@@ -187,6 +185,16 @@ Please read the following carefully before using this project:
 <tr>
 <td width="180"><a href="https://www.dataeyes.vip/?promoter_code=9dkfv2r3"><img src="assets/partners/logos/DataEyesAI.png" alt="DataEyesAI" width="150"></a></td>
 <td><a href="https://www.dataeyes.vip/?promoter_code=9dkfv2r3">DataEyesAI</a> is an all-in-one AI API platform for developers and businesses, offering unified access to leading models including OpenAI, Claude, and Gemini for AI coding and text, image, audio, and video generation. It supports popular AI coding tools such as Claude Code and Codex, with pay-as-you-go pricing, real-time usage and cost monitoring, and 24/7 technical support to simplify model integration and keep development costs under control. New users can sign up through <a href="https://www.dataeyes.vip/?promoter_code=9dkfv2r3">this link</a> to claim usage credits. From coding to multimodal creation, start your AI journey in one place!</td>
+</tr>
+
+<tr>
+<td width="180"><a href="https://flewip.com/?utm_source=sub2api&utm_medium=referral&utm_campaign=sub2api"><img src="assets/partners/logos/flewip.jpg" alt="FlewIP" width="150"></a></td>
+<td><a href="https://flewip.com/?utm_source=sub2api&utm_medium=referral&utm_campaign=sub2api">FlewIP</a> provides reliable global proxy solutions for developers, businesses, and data-driven projects. With residential and static ISP proxies covering 190+ countries, flexible rotating and sticky sessions, and HTTP(S)/SOCKS5 support, FlewIP helps power web scraping, AI workflows, automation, SEO monitoring, and e-commerce research. Residential proxies start at just $0.18/GB, while US static ISP proxies are available from $2/IP/month. Non-expiring residential traffic and flexible unlimited bandwidth plans make it easier to scale your operations. <a href="https://flewip.com/?utm_source=sub2api&utm_medium=referral&utm_campaign=sub2api">Start your free trial today</a> and explore FlewIP's global proxy network.</td>
+</tr>
+
+<tr>
+<td width="180"><a href="https://modelflare.dev/sign-up?utm_source=github&utm_campaign=sub2api"><img src="assets/partners/logos/modelflare.png" alt="Modelflare" width="150"></a></td>
+<td>Modelflare: Full strength, stable, nothing watered down. Global SOTA models at a lower cost. Operated by US-based Havenbyte LLC, Modelflare supports GPT, Claude, Gemini, Grok, and other leading models through common compatible protocols, plus 40+ image and video models. Cache compensation is a highlight: selected OpenAI groups (price-first, stable, and premium) guarantee daily cache hit rates of 65%, 75%, or 85%, and if eligible requests fall short, Modelflare refunds the difference, visible on the usage dashboard after settlement. Special offers: a single top-up of US$20 unlocks the GPT discount group at a 0.015x price multiplier, and a single top-up of US$50 unlocks the Claude discount group at a 0.03x multiplier. Register via <a href="https://modelflare.dev/sign-up?utm_source=github&utm_campaign=sub2api">this exclusive link</a> to get started.</td>
 </tr>
 
 </table>
@@ -864,12 +872,14 @@ Administrators can override automatic media eligibility through the account crea
 
 ## TypeSafe / Jev Support
 
-Sub2API supports TypeSafe API-key accounts through Jev's native, non-streaming System One protocol.
+Sub2API supports TypeSafe and Ollama Cloud API-key accounts through the native, non-streaming System One protocol.
 
-- Platform: `typesafe`; account type: API Key
-- Default upstream: `https://api.typesafe.ai`
-- Public endpoint: `POST /v1/systemone`
-- Model: `jev-latest`, also returned by `/v1/models` for TypeSafe groups
+- Platforms: `typesafe` and `ollama_cloud`; account type: API Key
+- Default upstream: `https://api.typesafe.ai` for TypeSafe; Ollama Cloud accounts use their configured Ollama Cloud upstream
+- Public endpoint: `POST /v1/systemone`, the native System One protocol endpoint; it is not limited to a single model name
+- Models: for TypeSafe accounts, public models are the keys of `credentials.model_mapping` (an empty mapping defaults to `jev-latest`, which `/v1/models` also returns for TypeSafe groups). This allows e.g. `jev-1.16.0` as a public model, or mapping `jev-latest` → `jev-1.16.0`.
+- Ollama Cloud API-key accounts can also serve `/v1/systemone` for models declared via `model_mapping` keys or `extra.allowed_models` (for example the System One model `clef-2`).
+- Models must be priceable (base, group, or channel pricing); unpriced models are rejected with HTTP `400` before any upstream call.
 - Questions: `noul`, `choice`, and `score`
 
 Requests and successful responses retain the native System One JSON structure. This endpoint is not compatible with Chat Completions, Responses, Anthropic Messages, or streaming clients.
@@ -883,7 +893,7 @@ curl https://your-sub2api.example.com/v1/systemone \
   --data '{"model":"jev-latest","state":"Text to evaluate","questions":{"safety":{"type":"noul","instructions":"Evaluate whether the text is unsafe"}}}'
 ```
 
-The built-in `jev-latest` price is `$0.042` per million input tokens and `$0` for output tokens. Channel pricing can override both values. Credential, billing, permission, rate-limit, overload, server, and network failures (`401`, `402`, `403`, `429`, `529`, `5xx`, transport errors) use the existing account error policy (including custom error codes and temporary-unschedulable rules) and fail over to another account; request errors (`400`, `413`, and `422`) are returned without retrying another account and never change account state. TypeSafe groups (and Composite requests routed to TypeSafe) reject Messages, Chat Completions, Responses, and count_tokens requests with `404`.
+The built-in price for `jev-latest`, versioned `jev-*` IDs (for example `jev-1.16.0`, `jev-1.14.0`, `jev-1.13.0`), and the `jev-preview` alias is the standard `$0.042` per million input tokens, with `$0` for output tokens; Clef and Clef-2 are `$0.24` per million input tokens, with output free. Base (LiteLLM/fallback), group, or channel pricing can override these prices. Models without pricing on the billing resolution chain are rejected with HTTP `400` before any upstream call. Credential, billing, permission, rate-limit, overload, server, and network failures (`401`, `402`, `403`, `429`, `529`, `5xx`, transport errors) use the existing account error policy (including custom error codes and temporary-unschedulable rules) and fail over to another account; request errors (`400`, `413`, and `422`) are returned without retrying another account and never change account state. TypeSafe groups (and Composite requests routed to TypeSafe) reject Messages, Chat Completions, Responses, and count_tokens requests with `404`.
 
 ---
 

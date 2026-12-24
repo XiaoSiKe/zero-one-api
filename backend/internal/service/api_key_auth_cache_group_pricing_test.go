@@ -147,3 +147,15 @@ func TestAPIKeyAuthPricingMultipliersDoNotAliasRequests(t *testing.T) {
 	request.Group.ModelPricing[0].ReasoningEffortMultipliers["max"] = 99
 	require.Equal(t, 3.0, cached.ReasoningEffortMultipliers["max"])
 }
+
+func TestAPIKeyAuthCacheRejectsLegacySnapshotWithout8KPrice(t *testing.T) {
+	svc := &APIKeyService{}
+	key := profitAuthTestAPIKey()
+	legacy := svc.snapshotFromAPIKey(context.Background(), key)
+	legacy.Version = 29
+	legacy.Group.ImagePrice8K = nil
+	request, used, err := svc.applyAuthCacheEntry(key.Key, &APIKeyAuthCacheEntry{Snapshot: legacy})
+	require.NoError(t, err)
+	require.False(t, used, "the previous distribution used v29 without the 8K price")
+	require.Nil(t, request)
+}
