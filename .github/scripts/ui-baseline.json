@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "baseline_ref": "ui-approved-2026-12-23-v0230-deps",
-  "baseline_commit": "a94c15972cb229c1450ed11e54633adcc50b513f",
+  "baseline_ref": "ui-approved-2026-12-24-v0232",
+  "baseline_commit": "2889e450723cd0fa94f30591925d32197d32cd6f",
   "protected_paths": [
     "landing/",
     "frontend/",
