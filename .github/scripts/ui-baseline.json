@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "baseline_ref": "ui-approved-2026-12-24-v0232",
-  "baseline_commit": "2889e450723cd0fa94f30591925d32197d32cd6f",
+  "baseline_ref": "ui-approved-2026-12-24-v0232-axios",
+  "baseline_commit": "0e1771b411c231cfaea27d7e4718ed6491ddb135",
   "protected_paths": [
     "landing/",
     "frontend/",
