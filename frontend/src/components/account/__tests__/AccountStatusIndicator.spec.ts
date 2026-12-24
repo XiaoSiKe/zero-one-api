@@ -51,6 +51,30 @@ function makeAccount(overrides: Partial<Account>): Account {
 }
 
 describe('AccountStatusIndicator', () => {
+  it.each([
+    ['claude-opus-5-6', 'COpus56'],
+    ['claude-sonnet-5-6', 'CSon56']
+  ])('shows a short rate-limit badge for %s', (model, alias) => {
+    const wrapper = mount(AccountStatusIndicator, {
+      props: {
+        account: makeAccount({
+          platform: 'anthropic',
+          extra: {
+            model_rate_limits: {
+              [model]: {
+                rate_limited_at: '2026-11-10T00:00:00Z',
+                rate_limit_reset_at: '2099-11-10T00:00:00Z'
+              }
+            }
+          }
+        })
+      },
+      global: { stubs: { Icon: true } }
+    })
+    expect(wrapper.text()).toContain(alias)
+    expect(wrapper.text()).not.toContain(model)
+  })
+
   it('Claude 5 模型限流时显示 Opus 和 Sonnet 的短别名', () => {
     const wrapper = mount(AccountStatusIndicator, {
       props: {

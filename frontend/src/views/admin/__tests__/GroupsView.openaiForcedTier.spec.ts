@@ -98,6 +98,7 @@ const sourceGroup = {
   image_price_1k: null,
   image_price_2k: null,
   image_price_4k: null,
+  image_price_8k: null,
   video_rate_independent: false,
   video_rate_multiplier: 1,
   video_price_480p: null,
@@ -244,6 +245,15 @@ describe("GroupsView OpenAI forced service tier", () => {
     getCapacitySummary.mockResolvedValue([]);
     getLiveCapability.mockResolvedValue({ supported: false });
     updateGroup.mockResolvedValue({});
+  });
+
+  it("edits the 8K price on the active group without changing the 4K price", async () => {
+    const wrapper = await openEditDialog({ ...sourceGroup, image_price_4k: 0.2, image_price_8k: 0.34 });
+    const price = wrapper.get<HTMLInputElement>('[data-testid="group-image-price-8k"]');
+    expect(price.element.value).toBe("0.34");
+    await price.setValue("0.42");
+    expect(await submit(wrapper)).toMatchObject({ image_price_4k: 0.2, image_price_8k: 0.42 });
+    wrapper.unmount();
   });
 
   it("shows both switches off for a group that follows the client", async () => {

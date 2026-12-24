@@ -736,6 +736,22 @@ export default {
         codexRequestCompression: 'Compress Codex requests (zstd)',
         codexRequestCompressionDesc:
           'Compresses HTTP request bodies sent to the ChatGPT Codex Responses endpoint with zstd, as the official Codex client does when signed in with ChatGPT. Greatly reduces upload traffic for long conversations. WebSocket traffic and /compact are not affected.',
+        codexVideoReadBridge: 'Codex video_read bridge',
+        codexVideoReadBridgeDesc:
+          'Controls in-memory MP4 staging (/v1/files) and server-side video_read bridging on non-streaming /v1/responses requests for direct OpenAI OAuth accounts. Account policy takes precedence over channel and global settings.',
+        codexVideoReadBridgeApiKeyDesc:
+          'Controls /v1/files upload and non-streaming /v1/responses video_read relay for OpenAI API key accounts backed by an upstream OAuth / video_read gateway. Off by default and never enabled implicitly by channel or global settings.',
+        codexVideoReadBridgeInherit: 'Follow channel / global',
+        codexVideoReadBridgeInheritDesc: 'No account override; follows the channel or global bridge setting.',
+        codexVideoReadBridgeEnabled: 'Enable video_read bridge',
+        codexVideoReadBridgeEnabledDesc: 'Explicitly enable /v1/files staging and server-side video_read bridging (also enables its group when global default is off).',
+        codexVideoReadBridgeApiKeyEnabledDesc: 'Explicitly enable /v1/files relay upload and /v1/responses video_read forwarding for this API key account (use only when its upstream supports video_read; also enables its group when global default is off).',
+        codexVideoReadBridgeDisabled: 'Disable video_read bridge',
+        codexVideoReadBridgeDisabledDesc: 'Explicitly exclude this account from video_read bridging even when enabled by channel or global settings.',
+        codexVideoReadBridgeApiKeyDisabledDesc: 'Default off; this API key account will not participate in video_read routing.',
+        codexVideoReadBridgeBadgeInherit: 'Channel / global policy',
+        codexVideoReadBridgeBadgeEnabled: 'Video bridge on',
+        codexVideoReadBridgeBadgeDisabled: 'Video bridge off',
         codexFingerprintMode: 'Codex fingerprint convergence',
         codexFingerprintModeDesc: 'When multiple users share the same OAuth account, converge device/session identifiers to account-level stable values to reduce upstream-visible device and session count. Off by default (client identifiers pass through as-is); opt in explicitly when needed. Some accounts reported quota shrinkage after enabling convergence, so choose based on your own measurements.',
         codexFingerprintOff: 'Off (passthrough, default)',
