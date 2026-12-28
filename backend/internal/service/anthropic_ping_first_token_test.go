@@ -18,20 +18,28 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// firstTokenProbeWriter signals the first ping and the first non-ping payload
-// written to the client.
+// firstTokenProbeWriter signals the first ping and the first flushed text delta.
+// A message_start or empty content block only carries metadata.
 type firstTokenProbeWriter struct {
 	gin.ResponseWriter
 	pingOnce sync.Once
 	dataOnce sync.Once
 	pinged   chan struct{}
 	data     chan struct{}
+	sawText  bool
 }
 
 func (w *firstTokenProbeWriter) observe(s string) {
 	if strings.Contains(s, "ping") {
 		w.pingOnce.Do(func() { close(w.pinged) })
-	} else if strings.Contains(s, "{") {
+	} else if strings.Contains(s, `"hi"`) {
+		w.sawText = true
+	}
+}
+
+func (w *firstTokenProbeWriter) Flush() {
+	w.ResponseWriter.Flush()
+	if w.sawText {
 		w.dataOnce.Do(func() { close(w.data) })
 	}
 }
@@ -169,10 +177,12 @@ func TestAnthropicStreamFirstTokenSkipsUpstreamPing(t *testing.T) {
 				pr, pw := io.Pipe()
 				defer func() { _ = pr.Close() }()
 				resp := &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: pr}
+				var waitTimedOut bool
 				await := func(ch <-chan struct{}) {
 					select {
 					case <-ch:
 					case <-time.After(10 * time.Second):
+						waitTimedOut = true
 					}
 				}
 
@@ -189,13 +199,15 @@ func TestAnthropicStreamFirstTokenSkipsUpstreamPing(t *testing.T) {
 						_, _ = io.WriteString(pw, ":\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\n")
 						time.Sleep(100 * time.Millisecond)
 					}
-					sentAt = time.Since(start)
 					_, _ = io.WriteString(pw, "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"msg_1\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"claude-sonnet-4\",\"content\":[],\"usage\":{\"input_tokens\":3}}}\n\n")
+					_, _ = io.WriteString(pw, "event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n")
+					// Separate metadata from the first visible payload even on fast transports.
+					time.Sleep(20 * time.Millisecond)
+					sentAt = time.Since(start)
+					_, _ = io.WriteString(pw, "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"hi\"}}\n\n")
 					await(writer.data)
 					seenAt = time.Since(start)
 					_, _ = io.WriteString(pw, strings.Join([]string{
-						"event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n",
-						"event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"hi\"}}\n\n",
 						"event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n",
 						"event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\"},\"usage\":{\"output_tokens\":2}}\n\n",
 						"event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n",
@@ -205,6 +217,7 @@ func TestAnthropicStreamFirstTokenSkipsUpstreamPing(t *testing.T) {
 				firstTokenMs, err := tc.run(c, resp, start)
 				require.NoError(t, err)
 				<-upstreamDone
+				require.False(t, waitTimedOut, "missing keepalive or flushed text delta")
 				require.NotNil(t, firstTokenMs)
 				require.GreaterOrEqual(t, int64(*firstTokenMs), sentAt.Milliseconds())
 				require.LessOrEqual(t, int64(*firstTokenMs), seenAt.Milliseconds())
