@@ -270,12 +270,11 @@ func (s *AntigravityGatewayService) streamUpstreamResponse(c *gin.Context, resp 
 			line := ev.line
 			if data, ok := extractAnthropicSSEDataLine(line); ok {
 				upstreamResponseModelObserverFromContext(c).ObserveAnthropic([]byte(strings.TrimSpace(data)))
-			}
-
-			// 记录首 token 时间
-			if data, ok := extractAnthropicSSEDataLine(line); firstTokenMs == nil && ok && anthropicStreamDataHasVisibleOutput(data) {
-				ms := int(time.Since(startTime).Milliseconds())
-				firstTokenMs = &ms
+				// 记录首 token 时间
+				if firstTokenMs == nil && anthropicStreamDataHasVisibleOutput(data) {
+					ms := int(time.Since(startTime).Milliseconds())
+					firstTokenMs = &ms
+				}
 			}
 
 			// 尝试从 message_delta 或 message_stop 事件提取 usage
