@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "baseline_ref": "ui-approved-2026-12-28-v0233",
-  "baseline_commit": "25b131117c6484b577419e102f58701c4222de8b",
+  "baseline_ref": "ui-approved-2026-12-28-v0233-pages",
+  "baseline_commit": "4eb7500edb722462d0809d629358253b4f0e14fa",
   "protected_paths": [
     "landing/",
     "frontend/",
@@ -91,7 +91,8 @@
     "visual-regression/tests/__screenshots__/chromium-mobile/studio-project-chromium-mobile.png",
     "visual-regression/tests/__screenshots__/chromium-mobile/studio-library-chromium-mobile.png",
     "visual-regression/tests/__screenshots__/chromium-desktop/studio-project-chromium-desktop.png",
-    "visual-regression/tests/__screenshots__/chromium-desktop/studio-library-chromium-desktop.png"
+    "visual-regression/tests/__screenshots__/chromium-desktop/studio-library-chromium-desktop.png",
+    "visual-regression/tests/console-pages.behavior.spec.ts"
   ],
   "compatibility_paths": [
     "frontend/src/api/",
@@ -576,6 +577,26 @@
         "visual-regression/tests/__screenshots__/chromium-desktop/studio-library-chromium-desktop.png",
         "deploy/zero-one/recovered-frontend/studio/",
         "frontend/src/components/layout/AppSidebar.vue"
+      ]
+    },
+    {
+      "name": "usage-risk-and-payment-results",
+      "routes": [
+        "/usage",
+        "/admin/usage",
+        "/admin/risk-control",
+        "/payment/result"
+      ],
+      "paths": [
+        "frontend/src/entries/consolePage.ts",
+        "frontend/src/utils/usagePreference.ts",
+        "frontend/vite.console-pages.config.ts",
+        "frontend/src/views/admin/UsageView.vue",
+        "frontend/src/views/user/UsageView.vue",
+        "frontend/src/views/admin/RiskControlView.vue",
+        "frontend/src/views/user/PaymentResultView.vue",
+        "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/",
+        "visual-regression/tests/console-pages.behavior.spec.ts"
       ]
     }
   ],
