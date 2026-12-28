@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "baseline_ref": "ui-approved-2026-12-24-v0232-axios",
-  "baseline_commit": "0e1771b411c231cfaea27d7e4718ed6491ddb135",
+  "baseline_ref": "ui-approved-2026-12-28-v0233",
+  "baseline_commit": "25b131117c6484b577419e102f58701c4222de8b",
   "protected_paths": [
     "landing/",
     "frontend/",
@@ -422,7 +422,8 @@
         "frontend/src/components/admin/settings/AdminAccessKeysSettings.vue",
         "frontend/src/components/account/GrokModelDiagnosticsPanel.vue",
         "frontend/src/views/admin/SettingsView.vue",
-        "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v12/"
+        "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v12/",
+        "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v13/"
       ]
     },
     {
