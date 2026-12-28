@@ -23,7 +23,8 @@
     "deploy/zero-one/recovered-frontend/console/assets/password-recovery-v7/",
     "deploy/zero-one/recovered-frontend/console/assets/zero-one-header-custom-menu-v2.js",
     "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v12/",
-    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v13/"
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v13/",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/"
   ],
   "preserve_on_upstream_sync": [
     "docs/upgrades/v0.2.25-change-map.json",
@@ -2125,7 +2126,30 @@
     "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v13/useClipboard-BWIS-_Ut.js",
     "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v13/useKeyedDebouncedSearch-AOubzsPQ.js",
     "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v13/useTableSelection-DkGuWs7o.js",
-    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v13/vue-draggable-plus-ur4MT7Su.js"
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v13/vue-draggable-plus-ur4MT7Su.js",
+    "frontend/src/entries/consolePage.ts",
+    "frontend/src/utils/usagePreference.ts",
+    "frontend/vite.console-pages.config.ts",
+    "visual-regression/tests/console-pages.behavior.spec.ts",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/BaseDialog.vue_vue_type_script_setup_true_lang-DLRymFAH.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/EndpointDistributionChart.vue_vue_type_script_setup_true_lang-DkK3CpQ3.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/PaymentResultView-i_IrWi_s.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/RiskControlView-CB8xhyFv.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/UsageView-CJjZx3Sp.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/UsageView-COBt8e43.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/admin-usage.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/console-pages.css",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/console-pages.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/consolePage-BOXbRPue.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/index-D-hikBRV.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/index-EVVorx34.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/passwordRecovery-B_mr17oP.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/payment-result.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/risk-control.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/usage-preference.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/useClipboard-BGP5OUAb.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/user-usage.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/xlsx-CtXfvR08.js"
   ],
   "retired_preserved_paths": [
     {
@@ -3018,7 +3042,10 @@
         "frontend/src/utils/__tests__/numberInput.spec.ts",
         "frontend/src/utils/imageUsage.ts",
         "frontend/src/utils/numberInput.ts",
-        "frontend/src/views/admin/__tests__/AccountsView.selectAllResults.spec.ts"
+        "frontend/src/views/admin/__tests__/AccountsView.selectAllResults.spec.ts",
+        "frontend/src/entries/consolePage.ts",
+        "frontend/src/utils/usagePreference.ts",
+        "frontend/vite.console-pages.config.ts"
       ]
     },
     {

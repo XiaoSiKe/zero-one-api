@@ -538,6 +538,10 @@ test.describe('Console card motion parity', () => {
     for (const path of ['/usage', '/affiliate']) {
       await page.goto(`http://127.0.0.1:4173${path}`)
       await expect(page).toHaveURL(`http://127.0.0.1:4173${path}`)
+      if (path === '/usage' || path === '/admin/usage') {
+        // Inspect the settled statistics card after the loading notice has been replaced.
+        await expect(page.locator('main').getByText('总请求数', { exact: true }).first()).toBeVisible()
+      }
       await expectConsoleCardMotion(page, testInfo.project.name)
     }
   })
@@ -548,6 +552,10 @@ test.describe('Console card motion parity', () => {
     for (const path of ['/admin/usage', '/admin/settings']) {
       await page.goto(`http://127.0.0.1:4173${path}`)
       await expect(page).toHaveURL(`http://127.0.0.1:4173${path}`)
+      if (path === '/usage' || path === '/admin/usage') {
+        // Inspect the settled statistics card after the loading notice has been replaced.
+        await expect(page.locator('main').getByText('总请求数', { exact: true }).first()).toBeVisible()
+      }
       await expectConsoleCardMotion(page, testInfo.project.name)
     }
   })

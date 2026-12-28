@@ -65,6 +65,30 @@ function collectJavaScriptClosure(directory, roots, label) {
 
 export function verifyCNProviderConsole(consoleDir) {
   const index = read(resolve(consoleDir, 'index.html'), 'Console entry')
+  // The deployed shell still owns route guards. Browser module resolution
+  // substitutes these pages before either the shell or its lazy routes run.
+  const map = index.match(/<script type="importmap"[^>]*>([\s\S]*?)<\/script>/)
+  if (!map || map.index > index.indexOf('<script type="module"')) {
+    throw new Error('Console route import map must precede the shell')
+  }
+  const { imports } = JSON.parse(map[1])
+  const pageModules = {
+    'cn-provider-shell-v12/UsageView-dsXbJO6P.js': 'admin-usage.js',
+    'cn-provider-shell-v12/UsageView-Ot-TZ_pU.js': 'user-usage.js',
+    'cn-provider-shell-v12/RiskControlView-Hkcc-he9.js': 'risk-control.js',
+    'cn-provider-shell-v12/PaymentResultView-v182-balance-refresh.js': 'payment-result.js',
+    'cn-provider-shell-v11/usage-account-cost-visibility-v1.js': 'usage-preference.js',
+  }
+  for (const [source, entry] of Object.entries(pageModules)) {
+    if (imports['/assets/' + source] !== '/assets/console-pages-v1/' + entry) {
+      throw new Error('Missing current Console module for ' + source)
+    }
+  }
+  const pages = resolve(consoleDir, 'assets/console-pages-v1')
+  const modules = collectJavaScriptClosure(pages, Object.values(pageModules), 'Current Console pages')
+  requireMarkers(modules, ['token_search', 'risk_control_log_only', 'toggle-account-cost',
+    '/payment/public/orders/resolve', 'data-zero-one-page'], 'Current Console pages')
+  read(resolve(pages, 'console-pages.css'), 'Current Console stylesheet')
   const registrationStart = index.indexOf('      if (isRegistrationEntry) {')
   const standardStart = index.indexOf('      } else {', registrationStart)
   const entryEnd = index.indexOf(

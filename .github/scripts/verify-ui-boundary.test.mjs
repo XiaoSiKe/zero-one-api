@@ -48,8 +48,14 @@ test('validates the approved UI baseline manifest', () => {
       'redeem-benefits-mystery-box',
       'admin-consumption-and-date-panels',
       'canvas-studio',
+      'usage-risk-and-payment-results',
     ],
   )
+
+  const pages = manifest.protected_surfaces.find(({ name }) => name === 'usage-risk-and-payment-results')
+  assert.deepEqual(pages.routes, ['/usage', '/admin/usage', '/admin/risk-control', '/payment/result'])
+  assert.ok(pages.paths.includes('visual-regression/tests/console-pages.behavior.spec.ts'))
+  assert.ok(pages.paths.includes('deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/'))
 
   const studio = manifest.protected_surfaces.find(({ name }) => name === 'canvas-studio')
   assert.ok(studio.routes.includes('/studio/'))
@@ -333,4 +339,10 @@ if (process.env.FROZEN_TEST_MUTATION === 'true') fs.writeFileSync(process.env.FR
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+test('protects lazy route import-map destinations as Console entry references', () => {
+  const entry = '<script type="importmap">{"imports":{"/assets/old.js":"/assets/new.js"}}</script>'
+  assert.deepEqual(evaluateConsoleEntryReferences(entry, entry, 'index.html'), [])
+  assert.equal(evaluateConsoleEntryReferences(entry.replace('new.js', 'unreviewed.js'), entry, 'index.html').length, 1)
 })

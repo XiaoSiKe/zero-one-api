@@ -134,6 +134,16 @@ case "$console" in
 esac
 assert_text "$console" 'await import("/assets/zero-one-floating-panels-v1.js?v=3")' 'recovered console floating overlay is missing'
 
+for page_route in usage admin/usage admin/risk-control payment/result; do
+	page_html=$(curl -fsS -H "Host: $request_host" "$edge_url/$page_route")
+	assert_text "$page_html" '<script type="importmap"' "missing route map on /$page_route"
+	assert_text "$page_html" '/assets/console-pages-v1/payment-result.js' "missing Console pages on /$page_route"
+done
+for page_asset in "$test_dir"/console/assets/console-pages-v1/*; do
+	[ -f "$page_asset" ] || fail 'Console page asset directory is empty'
+	page_headers=$(curl -fsSI -H "Host: $request_host" "$edge_url/assets/console-pages-v1/$(basename "$page_asset")")
+	assert_text "$page_headers" 'Cache-Control: public, max-age=31536000, immutable' 'versioned Console page is unavailable or mutable'
+done
 for console_path in setup home login register email-verify forgot-password reset-password key-usage model-plaza dashboard keys images batch-image usage redeem affiliate available-channels profile subscriptions purchase orders admin monitor; do
 	console_variant=$(curl -fsS -H "Host: $request_host" "$edge_url/$console_path")
 	assert_text "$console_variant" 'await import("/assets/cn-provider-shell-v12/index-9xJBhx8B.js")' "Console route /$console_path escaped the recovered snapshot"
