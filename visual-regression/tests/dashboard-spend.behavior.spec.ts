@@ -156,7 +156,7 @@ test.describe('Dashboard consumption cards and repeatable date selection', () =>
 
     await expect(page.getByText('xin', { exact: true })).toBeVisible()
     await expect(page.getByText('#198', { exact: true })).toBeVisible()
-    await expect(page.getByText('账号成本 $0.072888', { exact: true })).toBeVisible()
+    await expect(page.getByText('账号成本 $0.07288800', { exact: true })).toBeVisible()
     await expect(page.getByText('$0.013849', { exact: true })).toBeVisible()
 
     const charged = page.getByText('$0.013849', { exact: true })
@@ -165,6 +165,7 @@ test.describe('Dashboard consumption cards and repeatable date selection', () =>
     await expect(page.getByText('0.39x', { exact: true })).toBeVisible()
     await expect(page.getByText('请求时上游倍率', { exact: true })).toBeVisible()
     await expect(page.getByText('0.22x', { exact: true })).toBeVisible()
+    await expect(page.getByText('$0.07288800', { exact: true })).toBeVisible()
     await expect(page.getByText('xin #198', { exact: true })).toBeVisible()
   })
 
@@ -183,7 +184,7 @@ test.describe('Dashboard consumption cards and repeatable date selection', () =>
     expect(dimensions.scrollWidth).toBeGreaterThanOrEqual(dimensions.clientWidth)
     await expect(tableScroller).toContainText('xin')
     await expect(tableScroller).toContainText('$0.013849')
-    await expect(tableScroller).toContainText('账号成本 $0.072888')
+    await expect(tableScroller).toContainText('账号成本 $0.07288800')
   })
 
   test('the real date picker fits a 320px screen after reopening', async ({ page }) => {
