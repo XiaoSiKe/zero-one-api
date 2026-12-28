@@ -421,7 +421,7 @@ describe('admin RiskControlView', () => {
       'overflow-y-auto',
     ]))
   })
-  it('renders claude_safeguard and openai_safety badges and shows both prompt and upstream detail in modal', async () => {
+  it.each([['risk_control_log_only', 'bg-pink-100'], ['post_upstream', 'bg-red-100']] as const)('renders upstream safety evidence and badges in %s mode', async (mode, badgeClass) => {
     const safeguardRow: ContentModerationLog = {
       id: 11, request_id: 'req-sg', user_id: 100, user_email: 'u@example.com',
       api_key_id: 9, api_key_name: 'key', group_id: 7, group_name: 'claude', endpoint: '/v1/messages',
@@ -439,13 +439,13 @@ describe('admin RiskControlView', () => {
       endpoint: '/v1/responses',
       provider: 'openai',
       model: 'gpt-5.4',
-      mode: 'risk_control_log_only',
+      mode,
       action: 'openai_safety',
       highest_category: 'openai_safety:invalid_prompt',
       input_excerpt: 'flagged reasoning prompt',
       error: 'upstream_status=400 code=invalid_prompt\nYour prompt was flagged as potentially violating our usage policy.',
-      violation_count: 0,
-      email_sent: false,
+      violation_count: mode === 'post_upstream' ? 2 : 0,
+      email_sent: mode === 'post_upstream',
     }
     listLogs.mockResolvedValue({ items: [safeguardRow, oaiSafetyRow], total: 2, page: 1, page_size: 20, pages: 1 })
     const wrapper = mount(RiskControlView, { global: { stubs: { AppLayout: AppLayoutStub, BaseDialog: BaseDialogStub, Icon: true, Select: true, Toggle: true, Pagination: true, ModelWhitelistSelector: ModelWhitelistSelectorStub, ProxySelector: true } } })
@@ -457,7 +457,7 @@ describe('admin RiskControlView', () => {
 
     const oaiBadge = wrapper.findAll('span.rounded-md').find((el) => el.text() === 'admin.riskControl.action.openaiSafety')
     expect(oaiBadge).toBeDefined()
-    expect(oaiBadge!.classes()).toContain('bg-pink-100')
+    expect(oaiBadge!.classes()).toContain(badgeClass)
 
     await findButtonByText(wrapper, 'audit https://target.example.com/api/login').trigger('click')
     await flushPromises()

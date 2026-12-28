@@ -192,3 +192,18 @@ func TestVisibleOutputClassifiersExcludeProtocolScaffolding(t *testing.T) {
 		require.True(t, httpSSEFrameHasVisibleOutput("data: "+payload+"\n\n"), payload)
 	}
 }
+
+func TestAntigravityPingCannotDeclareResponseModel(t *testing.T) {
+	rec := httptest.NewRecorder()
+	c := timedHTTPContext(rec)
+	observer := beginUpstreamResponseModelObservation(c)
+	const ping = "data: {\"type\":\"ping\",\"model\":\"heartbeat\"}\n\n"
+	const start = "data: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-4\"}}\n\n"
+	resp := &http.Response{Body: io.NopCloser(strings.NewReader(ping + start))}
+	svc := newAntigravityTestService(&config.Config{})
+	result := svc.streamUpstreamResponse(c, resp, time.Now())
+	require.Contains(t, rec.Body.String(), ping)
+	require.Nil(t, result.firstTokenMs)
+	require.False(t, observer.Conflict())
+	require.Equal(t, "claude-sonnet-4", observer.Model())
+}

@@ -394,6 +394,7 @@ const billingTypeOptions = computed<SelectOption[]>(() => [
 const billingModeOptions = computed<SelectOption[]>(() => [
   { value: null, label: t('admin.usage.allBillingModes') },
   { value: 'token', label: t('admin.usage.billingModeToken') },
+  { value: 'token_search', label: t('admin.usage.billingModeTokenSearch') },
   { value: 'per_request', label: t('admin.usage.billingModePerRequest') },
   { value: 'image', label: t('admin.usage.billingModeImage') },
   { value: 'video', label: t('admin.usage.billingModeVideo') },

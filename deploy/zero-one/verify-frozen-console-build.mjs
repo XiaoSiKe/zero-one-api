@@ -46,17 +46,20 @@ function assetFingerprint() {
 const before = JSON.stringify(assetFingerprint())
 
 try {
-  const result = spawnSync(
-    'pnpm',
-    ['--dir', 'frontend', 'exec', 'vite', 'build', '--config', config],
-    {
-      cwd: repositoryRoot,
-      env: { ...process.env, ZERO_ONE_FROZEN_BUILD_ROOT: outputRoot },
-      stdio: 'inherit',
-    },
-  )
-  if (result.error) throw result.error
-  if (result.status !== 0) process.exit(result.status ?? 1)
+  const configs = target === 'cn-provider-admin' ? [config, 'vite.console-pages.config.ts'] : [config]
+  for (const viteConfig of configs) {
+    const result = spawnSync(
+      'pnpm',
+      ['--dir', 'frontend', 'exec', 'vite', 'build', '--config', viteConfig],
+      {
+        cwd: repositoryRoot,
+        env: { ...process.env, ZERO_ONE_FROZEN_BUILD_ROOT: outputRoot },
+        stdio: 'inherit',
+      },
+    )
+    if (result.error) throw result.error
+    if (result.status !== 0) process.exit(result.status ?? 1)
+  }
   if (JSON.stringify(assetFingerprint()) !== before) {
     throw new Error(`${target} compatibility build modified frozen production assets`)
   }

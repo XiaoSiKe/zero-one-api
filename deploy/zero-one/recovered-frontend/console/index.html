@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>零一 API - AI API Gateway</title>
+    <!-- Replace route modules before the shell loads. Keep its guards and navigation. -->
+    <script type="importmap" nonce="hJm3vqvOCSJtMiorHL9OJA==">
+      {
+        "imports": {
+          "/assets/cn-provider-shell-v12/UsageView-dsXbJO6P.js": "/assets/console-pages-v1/admin-usage.js",
+          "/assets/cn-provider-shell-v12/UsageView-Ot-TZ_pU.js": "/assets/console-pages-v1/user-usage.js",
+          "/assets/cn-provider-shell-v12/RiskControlView-Hkcc-he9.js": "/assets/console-pages-v1/risk-control.js",
+          "/assets/cn-provider-shell-v12/PaymentResultView-v182-balance-refresh.js": "/assets/console-pages-v1/payment-result.js",
+          "/assets/cn-provider-shell-v11/usage-account-cost-visibility-v1.js": "/assets/console-pages-v1/usage-preference.js"
+        }
+      }
+    </script>
     <style>
       html { background: #000; }
     </style>
@@ -64,7 +76,7 @@
           ]
           const optionalAdapterPreloads = [
             "/assets/online-image-v17/online-image.js",
-            "/assets/cn-provider-admin-v12/cn-provider-admin.js",
+            "/assets/cn-provider-admin-v13/cn-provider-admin.js",
           ]
           for (const href of registrationModulePreloads) {
             const preload = document.createElement("link")
@@ -216,7 +228,7 @@
               window.__ZERO_ONE_ONLINE_IMAGE_ACCESS__?.setClient(pendingOnlineImageClient)
             }
           }),
-          import("/assets/cn-provider-admin-v12/cn-provider-admin.js"),
+          import("/assets/cn-provider-admin-v13/cn-provider-admin.js"),
         ])
         await import("/assets/cn-provider-shell-v12/index-9xJBhx8B.js")
         await registrationMounted
@@ -259,7 +271,7 @@
               import("/assets/zero-one-ccswitch-launch-v1.js?v=2"),
               import("/assets/zero-one-affiliate-admin-v1.js?v=6"),
               import("/assets/online-image-v17/online-image.js"),
-              import("/assets/cn-provider-admin-v12/cn-provider-admin.js"),
+              import("/assets/cn-provider-admin-v13/cn-provider-admin.js"),
             ])
           }
           if ("requestIdleCallback" in window) {
@@ -281,7 +293,7 @@
         await import("/assets/zero-one-ccswitch-launch-v1.js?v=2")
         await import("/assets/zero-one-affiliate-admin-v1.js?v=6")
         await import("/assets/online-image-v17/online-image.js")
-        await import("/assets/cn-provider-admin-v12/cn-provider-admin.js")
+        await import("/assets/cn-provider-admin-v13/cn-provider-admin.js")
         await import("/assets/cn-provider-shell-v12/index-9xJBhx8B.js")
       }
 

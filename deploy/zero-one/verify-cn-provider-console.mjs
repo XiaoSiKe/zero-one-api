@@ -65,6 +65,30 @@ function collectJavaScriptClosure(directory, roots, label) {
 
 export function verifyCNProviderConsole(consoleDir) {
   const index = read(resolve(consoleDir, 'index.html'), 'Console entry')
+  // The deployed shell still owns route guards. Browser module resolution
+  // substitutes these pages before either the shell or its lazy routes run.
+  const map = index.match(/<script type="importmap"[^>]*>([\s\S]*?)<\/script>/)
+  if (!map || map.index > index.indexOf('<script type="module"')) {
+    throw new Error('Console route import map must precede the shell')
+  }
+  const { imports } = JSON.parse(map[1])
+  const pageModules = {
+    'cn-provider-shell-v12/UsageView-dsXbJO6P.js': 'admin-usage.js',
+    'cn-provider-shell-v12/UsageView-Ot-TZ_pU.js': 'user-usage.js',
+    'cn-provider-shell-v12/RiskControlView-Hkcc-he9.js': 'risk-control.js',
+    'cn-provider-shell-v12/PaymentResultView-v182-balance-refresh.js': 'payment-result.js',
+    'cn-provider-shell-v11/usage-account-cost-visibility-v1.js': 'usage-preference.js',
+  }
+  for (const [source, entry] of Object.entries(pageModules)) {
+    if (imports['/assets/' + source] !== '/assets/console-pages-v1/' + entry) {
+      throw new Error('Missing current Console module for ' + source)
+    }
+  }
+  const pages = resolve(consoleDir, 'assets/console-pages-v1')
+  const modules = collectJavaScriptClosure(pages, Object.values(pageModules), 'Current Console pages')
+  requireMarkers(modules, ['token_search', 'risk_control_log_only', 'toggle-account-cost',
+    '/payment/public/orders/resolve', 'data-zero-one-page'], 'Current Console pages')
+  read(resolve(pages, 'console-pages.css'), 'Current Console stylesheet')
   const registrationStart = index.indexOf('      if (isRegistrationEntry) {')
   const standardStart = index.indexOf('      } else {', registrationStart)
   const entryEnd = index.indexOf(
@@ -76,7 +100,7 @@ export function verifyCNProviderConsole(consoleDir) {
   }
   const registrationEntry = index.slice(registrationStart, standardStart)
   const standardEntry = index.slice(standardStart, entryEnd)
-  const adapterImport = 'import("/assets/cn-provider-admin-v12/cn-provider-admin.js")'
+  const adapterImport = 'import("/assets/cn-provider-admin-v13/cn-provider-admin.js")'
   const shellImport = `import("/assets/${CN_PROVIDER_SHELL_ASSET}")`
   requireMarkers(registrationEntry, [adapterImport, shellImport], 'Registration Console entry')
   requireMarkers(standardEntry, [`await ${adapterImport}`, `await ${shellImport}`], 'Standard Console entry')
@@ -195,7 +219,7 @@ export function verifyCNProviderConsole(consoleDir) {
     'ops-platform-filter', 'subscription-platform-filter',
   ], 'CN Provider catalog route adapter')
 
-  const adapterDirectory = resolve(consoleDir, 'assets/cn-provider-admin-v12')
+  const adapterDirectory = resolve(consoleDir, 'assets/cn-provider-admin-v13')
   const adapterEntry = read(
     resolve(adapterDirectory, 'cn-provider-admin.js'),
     'CN Provider Admin route adapter',
@@ -218,8 +242,9 @@ export function verifyCNProviderConsole(consoleDir) {
     '/admin/channels/monitor', '/monitor', '/admin/ops', '/admin/subscriptions',
     '__ZERO_ONE_NAVIGATION_RECONCILIATION__', 'provider-catalog-admin',
     '__ZERO_ONE_CN_PROVIDER_SHELL_MOUNTED__', 'Management page failed to load',
-    '/assets/cn-provider-admin-v12/cn-provider-admin.css',
+    '/assets/cn-provider-admin-v13/cn-provider-admin.css',
     '/admin/settings', 'admin-api-keys', 'grok-model-diagnostics', 'image_count_billing',
+    'frontend_url_allowlist', 'geminiGroundingPricing', 'create-search-price',
     'Current Account Rate', 'Upstream Declared Rate (Observed)', 'MiniMax',
   ], 'CN Provider Admin route adapter')
   requireMarkers(stylesheet, [
@@ -235,8 +260,8 @@ export function verifyCNProviderConsole(consoleDir) {
     shell: `/assets/${CN_PROVIDER_SHELL_ASSET}`,
     legacyModule: '/assets/cn-provider-admin-v1/cn-provider-admin.js',
     catalogModule: '/assets/cn-provider-admin-v7/cn-provider-admin.js',
-    module: '/assets/cn-provider-admin-v12/cn-provider-admin.js',
-    stylesheet: '/assets/cn-provider-admin-v12/cn-provider-admin.css',
+    module: '/assets/cn-provider-admin-v13/cn-provider-admin.js',
+    stylesheet: '/assets/cn-provider-admin-v13/cn-provider-admin.css',
   }
 }
 

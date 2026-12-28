@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "baseline_ref": "ui-approved-2026-12-24-v0232-axios",
-  "baseline_commit": "0e1771b411c231cfaea27d7e4718ed6491ddb135",
+  "baseline_ref": "ui-approved-2026-12-28-v0233-usage",
+  "baseline_commit": "07ce7c7972f316bcbba20fed27159468669eb6f4",
   "protected_paths": [
     "landing/",
     "frontend/",
@@ -91,7 +91,8 @@
     "visual-regression/tests/__screenshots__/chromium-mobile/studio-project-chromium-mobile.png",
     "visual-regression/tests/__screenshots__/chromium-mobile/studio-library-chromium-mobile.png",
     "visual-regression/tests/__screenshots__/chromium-desktop/studio-project-chromium-desktop.png",
-    "visual-regression/tests/__screenshots__/chromium-desktop/studio-library-chromium-desktop.png"
+    "visual-regression/tests/__screenshots__/chromium-desktop/studio-library-chromium-desktop.png",
+    "visual-regression/tests/console-pages.behavior.spec.ts"
   ],
   "compatibility_paths": [
     "frontend/src/api/",
@@ -422,7 +423,8 @@
         "frontend/src/components/admin/settings/AdminAccessKeysSettings.vue",
         "frontend/src/components/account/GrokModelDiagnosticsPanel.vue",
         "frontend/src/views/admin/SettingsView.vue",
-        "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v12/"
+        "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v12/",
+        "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v13/"
       ]
     },
     {
@@ -575,6 +577,26 @@
         "visual-regression/tests/__screenshots__/chromium-desktop/studio-library-chromium-desktop.png",
         "deploy/zero-one/recovered-frontend/studio/",
         "frontend/src/components/layout/AppSidebar.vue"
+      ]
+    },
+    {
+      "name": "usage-risk-and-payment-results",
+      "routes": [
+        "/usage",
+        "/admin/usage",
+        "/admin/risk-control",
+        "/payment/result"
+      ],
+      "paths": [
+        "frontend/src/entries/consolePage.ts",
+        "frontend/src/utils/usagePreference.ts",
+        "frontend/vite.console-pages.config.ts",
+        "frontend/src/views/admin/UsageView.vue",
+        "frontend/src/views/user/UsageView.vue",
+        "frontend/src/views/admin/RiskControlView.vue",
+        "frontend/src/views/user/PaymentResultView.vue",
+        "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/",
+        "visual-regression/tests/console-pages.behavior.spec.ts"
       ]
     }
   ],

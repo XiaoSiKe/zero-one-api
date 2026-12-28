@@ -23,7 +23,7 @@
 > rewrite upstream authorship or historical release evidence; see the
 > [migration checklist](docs/PRODUCTION_SERVER_CN.md#历史发布索引). Its technical
 > baseline is the stable upstream release
-> [Wei-Shaw/sub2api v0.2.32@998890b2d8841464191cea06a297b27d39adb2f6](https://github.com/Wei-Shaw/sub2api/tree/998890b2d8841464191cea06a297b27d39adb2f6).
+> [Wei-Shaw/sub2api v0.2.33@efc24fdc0bc22376cb0c5652960c4637269155b9](https://github.com/Wei-Shaw/sub2api/tree/efc24fdc0bc22376cb0c5652960c4637269155b9).
 > This is an independently maintained downstream distribution, currently hosted
 > as a standalone GitHub repository, not a GitHub-native fork. Full upstream
 > history and a read-only `upstream` remote preserve its provenance; see
@@ -195,6 +195,16 @@ Please read the following carefully before using this project:
 <tr>
 <td width="180"><a href="https://modelflare.dev/sign-up?utm_source=github&utm_campaign=sub2api"><img src="assets/partners/logos/modelflare.png" alt="Modelflare" width="150"></a></td>
 <td>Modelflare: Full strength, stable, nothing watered down. Global SOTA models at a lower cost. Operated by US-based Havenbyte LLC, Modelflare supports GPT, Claude, Gemini, Grok, and other leading models through common compatible protocols, plus 40+ image and video models. Cache compensation is a highlight: selected OpenAI groups (price-first, stable, and premium) guarantee daily cache hit rates of 65%, 75%, or 85%, and if eligible requests fall short, Modelflare refunds the difference, visible on the usage dashboard after settlement. Special offers: a single top-up of US$20 unlocks the GPT discount group at a 0.015x price multiplier, and a single top-up of US$50 unlocks the Claude discount group at a 0.03x multiplier. Register via <a href="https://modelflare.dev/sign-up?utm_source=github&utm_campaign=sub2api">this exclusive link</a> to get started.</td>
+</tr>
+
+<tr>
+<td width="180"><a href="https://modelgo.ai/?utm_source=sub2api&utm_medium=sponsorship&utm_content=readme&campaign_id=sub2api&ad_group_id=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/partners/logos/modelgo-dark.svg"><img src="assets/partners/logos/modelgo.svg" alt="ModelGo" width="150"></picture></a></td>
+<td><a href="https://modelgo.ai/?utm_source=sub2api&utm_medium=sponsorship&utm_content=readme&campaign_id=sub2api&ad_group_id=readme">ModelGo</a> is an all-in-one AI model aggregation platform. With a single API key, you can access popular models like Claude, GPT, Gemini, and DeepSeek, along with the latest multimodal models for image, audio, and video generation. Fully compatible with both OpenAI and Anthropic APIs, ModelGo integrates seamlessly with tools like Claude Code, Codex, and Cursor. It offers 99.99% uptime and 24/7 technical support. Track costs for every API call, monitor usage through visual dashboards, and manage budgets and spending limits. 🎁 Sign up to get 50% off the latest DeepSeek V4.1 Flash 1214 model, plus up to $25 in bonus credits on your first top-up!</td>
+</tr>
+
+<tr>
+<td width="180"><a href="https://apione.ai/?source=sub2api"><img src="assets/partners/logos/apione.png" alt="APIONE" width="150"></a></td>
+<td>Thanks to <a href="https://apione.ai/?source=sub2api">APIONE</a> for sponsoring this project! Still frustrated by model dilution, prompt injection, and unstable upstreams? APIONE is committed to zero dilution and zero injection, supporting mainstream models such as Claude, GPT, and Gemini, and compatible with AI coding tools like Claude Code and Codex. API relay platforms are welcome to integrate APIONE as their upstream, with exclusive reseller pricing and even better discounts for high volume!</td>
 </tr>
 
 </table>

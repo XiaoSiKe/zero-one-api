@@ -6,7 +6,7 @@ import { adapterBoundary } from './vite.adapter-boundary'
 
 const frontendRoot = fileURLToPath(new URL('.', import.meta.url))
 const frozenBuildRoot = process.env.ZERO_ONE_FROZEN_BUILD_ROOT
-const adapterDirectory = 'cn-provider-admin-v12'
+const adapterDirectory = 'cn-provider-admin-v13'
 
 export default defineConfig({
   root: frontendRoot,

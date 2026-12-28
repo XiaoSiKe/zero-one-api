@@ -114,6 +114,9 @@ export function evaluateChangedPaths(paths, manifest) {
 
 function consoleAssetReferences(html) {
   const references = []
+  for (const map of html.matchAll(/<script\b[^>]*\btype=["']importmap["'][^>]*>([\s\S]*?)<\/script>/giu)) {
+    references.push(JSON.stringify(JSON.parse(map[1])))
+  }
   const pattern = /(?:src|href)=["']([^"']+)|\bimport\(["']([^"']+)["']\)/gu
   for (const match of html.matchAll(pattern)) {
     const reference = match[1] || match[2]

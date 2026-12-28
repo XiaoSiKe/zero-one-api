@@ -111,7 +111,7 @@ assert_text "$asset_headers" 'Cache-Control: public, max-age=31536000, immutable
 console=$(curl -fsS -H "Host: $request_host" "$edge_url/login")
 assert_text "$console" '<title>零一 API - AI API Gateway</title>' 'primary login did not return the recovered console'
 assert_text "$console" 'fetch("/api/v1/settings/public"' 'recovered console did not bootstrap live public settings'
-assert_text "$console" 'await import("/assets/cn-provider-admin-v12/cn-provider-admin.js")' 'recovered console V1-only Provider catalog route adapter is missing'
+assert_text "$console" 'await import("/assets/cn-provider-admin-v13/cn-provider-admin.js")' 'recovered console V1-only Provider catalog route adapter is missing'
 assert_text "$console" 'await import("/assets/cn-provider-shell-v12/index-9xJBhx8B.js")' 'recovered console approved shell seam is missing'
 assert_text "$console" 'await import("/assets/zero-one-local-preview-guard-v2.js")' 'recovered console local preview guard is missing'
 assert_text "$console" 'await import("/assets/zero-one-custom-page-security-v1.js")' 'recovered console custom page security guard is missing'
@@ -134,6 +134,16 @@ case "$console" in
 esac
 assert_text "$console" 'await import("/assets/zero-one-floating-panels-v1.js?v=3")' 'recovered console floating overlay is missing'
 
+for page_route in usage admin/usage admin/risk-control payment/result; do
+	page_html=$(curl -fsS -H "Host: $request_host" "$edge_url/$page_route")
+	assert_text "$page_html" '<script type="importmap"' "missing route map on /$page_route"
+	assert_text "$page_html" '/assets/console-pages-v1/payment-result.js' "missing Console pages on /$page_route"
+done
+for page_asset in "$test_dir"/console/assets/console-pages-v1/*; do
+	[ -f "$page_asset" ] || fail 'Console page asset directory is empty'
+	page_headers=$(curl -fsSI -H "Host: $request_host" "$edge_url/assets/console-pages-v1/$(basename "$page_asset")")
+	assert_text "$page_headers" 'Cache-Control: public, max-age=31536000, immutable' 'versioned Console page is unavailable or mutable'
+done
 for console_path in setup home login register email-verify forgot-password reset-password key-usage model-plaza dashboard keys images batch-image usage redeem affiliate available-channels profile subscriptions purchase orders admin monitor; do
 	console_variant=$(curl -fsS -H "Host: $request_host" "$edge_url/$console_path")
 	assert_text "$console_variant" 'await import("/assets/cn-provider-shell-v12/index-9xJBhx8B.js")' "Console route /$console_path escaped the recovered snapshot"
@@ -160,7 +170,7 @@ cn_provider_shell_headers=$(curl -fsSI -H "Host: $request_host" "$edge_url/asset
 assert_text "$cn_provider_shell_headers" 'Cache-Control: public, max-age=31536000, immutable' 'CN Provider approved shell seam is not immutable'
 cn_provider_placeholder_headers=$(curl -fsSI -H "Host: $request_host" "$edge_url/assets/cn-provider-shell-v12/zero-one-cn-provider-route-placeholder-v1.js")
 assert_text "$cn_provider_placeholder_headers" 'Cache-Control: public, max-age=31536000, immutable' 'CN Provider route placeholder is not immutable'
-for cn_provider_version in cn-provider-admin-v1 cn-provider-admin-v4 cn-provider-admin-v6 cn-provider-admin-v7 cn-provider-admin-v8 cn-provider-admin-v9 cn-provider-admin-v10 cn-provider-admin-v11 cn-provider-admin-v12; do
+for cn_provider_version in cn-provider-admin-v1 cn-provider-admin-v4 cn-provider-admin-v6 cn-provider-admin-v7 cn-provider-admin-v8 cn-provider-admin-v9 cn-provider-admin-v10 cn-provider-admin-v11 cn-provider-admin-v12 cn-provider-admin-v13; do
 	for cn_provider_asset_path in "$test_dir"/console/assets/$cn_provider_version/*; do
 		[ -f "$cn_provider_asset_path" ] || continue
 		cn_provider_asset=$(basename "$cn_provider_asset_path")

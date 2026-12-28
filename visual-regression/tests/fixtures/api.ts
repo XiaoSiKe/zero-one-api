@@ -651,6 +651,12 @@ export async function seedConsole(
     }
     if (path === '/admin/proxies/all') return fulfill(route, [])
     if (path === '/admin/tls-fingerprint-profiles') return fulfill(route, [])
+    if (path === '/usage/stats') {
+      return fulfill(route, {
+        total_requests: 17, total_tokens: 891, total_cost: 0.5, total_actual_cost: 0.12,
+        avg_duration_ms: 300, endpoints: [],
+      })
+    }
     if (path === '/usage/dashboard/stats') return fulfill(route, dashboardStats)
     if (path === '/usage/dashboard/trend') {
       return fulfill(route, {
