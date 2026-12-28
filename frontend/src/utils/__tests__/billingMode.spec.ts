@@ -10,6 +10,12 @@ import {
 } from '../billingMode'
 
 describe('billingMode helpers', () => {
+  it('displays mixed search usage even when the provider also reports an image count', () => {
+    const row = { image_count: 1, billing_mode: 'token_search' }
+    expect(isImageUsage(row)).toBe(false)
+    expect(getBillingModeLabel(getDisplayBillingMode(row), key => key)).toBe('admin.usage.billingModeTokenSearch')
+  })
+
   it('labels a recorded storage charge without presenting it as token usage', () => {
     expect(getDisplayBillingMode({ image_count: 0, billing_mode: BILLING_MODE_CACHE_STORAGE }))
       .toBe(BILLING_MODE_CACHE_STORAGE)

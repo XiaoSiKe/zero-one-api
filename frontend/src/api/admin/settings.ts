@@ -434,8 +434,7 @@ export interface SystemSettings {
   promo_code_enabled: boolean;
   password_reset_enabled: boolean;
   frontend_url: string;
-  // Older servers and the approved settings form can omit this field.
-  frontend_url_allowlist?: string[];
+  frontend_url_allowlist: string[];
   invitation_code_enabled: boolean;
   totp_enabled: boolean; // TOTP 双因素认证
   totp_encryption_key_configured: boolean; // TOTP 加密密钥是否已配置

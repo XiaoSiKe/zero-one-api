@@ -564,6 +564,7 @@ export default {
       billingTypeBalance: 'Balance',
       billingTypeSubscription: 'Subscription',
       billingMode: 'Billing Mode',
+      billingModeTokenSearch: 'Tokens + search',
       billingModeCacheStorage: 'Cache storage',
       billingModeToken: 'Token',
       billingModePerRequest: 'Per Request',

@@ -247,6 +247,16 @@ describe("GroupsView OpenAI forced service tier", () => {
     updateGroup.mockResolvedValue({});
   });
 
+  it("edits the Gemini search price without exposing Grok voice pricing", async () => {
+    const wrapper = await openEditDialog({ ...sourceGroup, platform: "gemini", search_price_per_1k: 12 });
+    const search = wrapper.get<HTMLInputElement>('[data-testid="create-search-price"]');
+    expect(search.element.value).toBe("12");
+    expect(wrapper.find('[data-testid="create-audio-realtime-price"]').exists()).toBe(false);
+    await search.setValue("15");
+    expect(await submit(wrapper)).toMatchObject({ search_price_per_1k: 15 });
+    wrapper.unmount();
+  });
+
   it("edits the 8K price on the active group without changing the 4K price", async () => {
     const wrapper = await openEditDialog({ ...sourceGroup, image_price_4k: 0.2, image_price_8k: 0.34 });
     const price = wrapper.get<HTMLInputElement>('[data-testid="group-image-price-8k"]');

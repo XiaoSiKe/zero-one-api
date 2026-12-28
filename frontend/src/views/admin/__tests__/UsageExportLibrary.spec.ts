@@ -11,8 +11,10 @@ describe('Usage export SheetJS contract', () => {
     const workbook = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Usage')
 
-    const bytes = new Uint8Array(XLSX.write(workbook, { bookType: 'xlsx', type: 'array' }))
+    const bytes = new Uint8Array(XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer', compression: true }))
 
+    const restored = XLSX.read(bytes, { type: 'array' })
+    expect(restored.Sheets.Usage.D3.v).toBe('0.250000')
     expect(bytes.byteLength).toBeGreaterThan(100)
     expect(Array.from(bytes.slice(0, 2))).toEqual([0x50, 0x4b])
   })

@@ -561,6 +561,7 @@ export default {
       billingTypeBalance: '钱包余额',
       billingTypeSubscription: '订阅套餐',
       billingMode: '计费模式',
+      billingModeTokenSearch: 'Token 与搜索费',
       billingModeCacheStorage: '缓存存储',
       billingModeToken: '按量',
       billingModePerRequest: '按次',
