@@ -11,8 +11,11 @@ import (
 // BillingMode 计费模式
 type BillingMode string
 
-// BillingModeCacheStorage is a recorded token-hour storage charge, not a channel pricing mode.
-const BillingModeCacheStorage BillingMode = "cache_storage"
+// Reporting scopes for mixed charges. Channel pricing remains independent.
+const (
+	BillingModeCacheStorage BillingMode = "cache_storage"
+	BillingModeTokenSearch  BillingMode = "token_search"
+)
 
 const (
 	BillingModeToken      BillingMode = "token"       // 按 token 区间计费
@@ -33,7 +36,7 @@ func (m BillingMode) IsValid() bool {
 // IsValidUsageFilter 检查 BillingMode 是否可用于使用记录筛选。
 func (m BillingMode) IsValidUsageFilter() bool {
 	switch m {
-	case BillingModeToken, BillingModePerRequest, BillingModeImage, BillingModeVideo, "":
+	case BillingModeToken, BillingModePerRequest, BillingModeImage, BillingModeVideo, BillingModeTokenSearch, "":
 		return true
 	}
 	return false

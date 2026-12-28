@@ -1236,13 +1236,7 @@ func (s *GatewayService) calculateRecordUsageCost(
 			logger.LegacyPrintf("service.gateway", "[Billing] search_price_per_1k explicit 0; search free group_model=%s count=%d", billingModel, searchCount)
 		}
 		searchCost := s.billingService.CalculateSearchCost(searchCount, price, multiplier)
-		if searchCost != nil && (searchCost.TotalCost > 0 || searchCost.ActualCost > 0) {
-			if tokenCost == nil {
-				return searchCost
-			}
-			tokenCost.TotalCost += searchCost.TotalCost
-			tokenCost.ActualCost += searchCost.ActualCost
-		}
+		tokenCost = addSearchSurcharge(tokenCost, searchCost)
 	}
 	// 显式缓存存储费同为叠加 surcharge，与 token 费用使用同一计费模型与倍率。
 	if storageCost := s.cacheStorageCost(result, billingModel); storageCost > 0 {
@@ -1652,18 +1646,41 @@ func (s *GatewayService) buildRecordUsageLog(
 	return usageLog
 }
 
+// A token-only declaration cannot establish the cost of a paid search.
+// Keep the pricing mode intact and distinguish the mixed scope at log time.
+func addSearchSurcharge(base, search *CostBreakdown) *CostBreakdown {
+	if base == nil {
+		return search
+	}
+	if search == nil || (search.TotalCost == 0 && search.ActualCost == 0) {
+		return base
+	}
+	base.TotalCost += search.TotalCost
+	base.ActualCost += search.ActualCost
+	base.hasSearchSurcharge = true
+	return base
+}
+
+func usageBillingMode(cost *CostBreakdown) string {
+	if cost == nil {
+		return ""
+	}
+	if cost.hasSearchSurcharge && (cost.BillingMode == "" || cost.BillingMode == string(BillingModeToken)) {
+		return string(BillingModeTokenSearch)
+	}
+	return cost.BillingMode
+}
+
 // resolveBillingMode 根据计费结果和请求类型确定计费模式。
 func resolveBillingMode(result *ForwardResult, cost *CostBreakdown) *string {
-	var mode string
-	switch {
-	case result.CacheStorageTokenHours > 0:
+	mode := usageBillingMode(cost)
+	if result.CacheStorageTokenHours > 0 {
 		mode = string(BillingModeCacheStorage)
-	case cost != nil && cost.BillingMode != "":
-		mode = cost.BillingMode
-	case result.ImageCount > 0:
-		mode = string(BillingModeImage)
-	default:
+	} else if mode == "" {
 		mode = string(BillingModeToken)
+		if result.ImageCount > 0 {
+			mode = string(BillingModeImage)
+		}
 	}
 	return &mode
 }
