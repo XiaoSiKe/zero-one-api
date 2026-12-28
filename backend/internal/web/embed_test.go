@@ -769,19 +769,7 @@ func TestFrontendServer_Middleware(t *testing.T) {
 		assert.Contains(t, w.Header().Get("Content-Type"), "image/svg+xml")
 		assert.Empty(t, w.Header().Get("Cache-Control"))
 
-		var fingerprintedPath string
-		err = fs.WalkDir(server.distFS, "assets", func(path string, entry fs.DirEntry, err error) error {
-			if err != nil {
-				return err
-			}
-			if !entry.IsDir() && isFingerprintedEmbeddedAssetPath(path) {
-				fingerprintedPath = path
-				return fs.SkipAll
-			}
-			return nil
-		})
-		require.NoError(t, err)
-		require.NotEmpty(t, fingerprintedPath)
+		fingerprintedPath := builtAssetPath(t, server.distFS)
 
 		assetWriter := httptest.NewRecorder()
 		assetRequest := httptest.NewRequest(http.MethodGet, "/"+fingerprintedPath, nil)
@@ -1064,6 +1052,25 @@ func BenchmarkFrontendServerServeIndexHTML(b *testing.B) {
 	}
 }
 
+// Vite can nest fingerprinted assets under a versioned directory.
+func builtAssetPath(t *testing.T, dist fs.FS) string {
+	t.Helper()
+	var fingerprintedPath string
+	err := fs.WalkDir(dist, "assets", func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !entry.IsDir() && isFingerprintedEmbeddedAssetPath(path) {
+			fingerprintedPath = path
+			return fs.SkipAll
+		}
+		return nil
+	})
+	require.NoError(t, err)
+	require.NotEmpty(t, fingerprintedPath)
+	return fingerprintedPath
+}
+
 func TestMissingAssetsAreNotFoundAndUncached(t *testing.T) {
 	provider := &mockSettingsProvider{settings: map[string]string{"test": "value"}}
 	server, err := NewFrontendServer(provider)
@@ -1103,14 +1110,11 @@ func TestMissingAssetsAreNotFoundAndUncached(t *testing.T) {
 		})
 	}
 
-	entries, err := fs.ReadDir(server.distFS, "assets")
-	if err != nil || len(entries) == 0 {
-		t.Skip("no built assets embedded; existing-asset case needs a frontend build")
-	}
+	assetPath := builtAssetPath(t, server.distFS)
 	router := gin.New()
 	router.Use(server.Middleware())
 	w := httptest.NewRecorder()
-	router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/assets/"+entries[0].Name(), nil))
+	router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/"+assetPath, nil))
 	assert.Equal(t, http.StatusOK, w.Code)
 	assert.NotEqual(t, "no-store", w.Header().Get("Cache-Control"))
 }
