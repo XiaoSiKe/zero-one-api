@@ -26,37 +26,43 @@ type localBackupPart struct {
 	SHA256    string
 }
 
-func splitBackupFile(srcPath string, partSize int64) (parts []localBackupPart, err error) {
-	if partSize <= 0 {
-		return nil, fmt.Errorf("backup part size must be positive")
-	}
-
+func splitBackupFile(srcPath string, partSize int64) ([]localBackupPart, error) {
 	src, err := os.Open(srcPath)
 	if err != nil {
 		return nil, fmt.Errorf("open backup archive: %w", err)
 	}
+	info, err := src.Stat()
+	if err != nil {
+		_ = src.Close()
+		return nil, fmt.Errorf("stat backup archive: %w", err)
+	}
+	return splitBackupStream(src, info.Size(), partSize)
+}
+
+// splitBackupStream owns src. Keep completed parts separate from the return
+// value so an error returning nil cannot erase their paths before cleanup.
+func splitBackupStream(src io.ReadCloser, remaining, partSize int64) (result []localBackupPart, err error) {
+	var parts []localBackupPart
 	defer func() {
 		if closeErr := src.Close(); err == nil && closeErr != nil {
 			err = fmt.Errorf("close backup archive: %w", closeErr)
 		}
 		if err != nil {
+			result = nil
 			paths := make([]string, 0, len(parts))
 			for _, part := range parts {
 				paths = append(paths, part.Path)
 			}
-			_ = cleanupBackupFiles(paths...)
+			err = errors.Join(err, cleanupBackupFiles(paths...))
 		}
 	}()
-
-	info, err := src.Stat()
-	if err != nil {
-		return nil, fmt.Errorf("stat backup archive: %w", err)
+	if partSize <= 0 {
+		return nil, errors.New("backup part size must be positive")
 	}
-	if info.Size() <= 0 {
+	if remaining <= 0 {
 		return nil, errors.New("backup archive is empty")
 	}
 
-	remaining := info.Size()
 	for index := 1; remaining > 0; index++ {
 		partFile, createErr := os.CreateTemp("", "sub2api-backup-part-*")
 		if createErr != nil {
@@ -72,12 +78,10 @@ func splitBackupFile(srcPath string, partSize int64) (parts []localBackupPart, e
 		written, copyErr := io.CopyN(io.MultiWriter(partFile, hash), src, partBytes)
 		closeErr := partFile.Close()
 		if copyErr != nil {
-			_ = os.Remove(partPath)
-			return nil, fmt.Errorf("write backup part %d: %w", index, copyErr)
+			return nil, errors.Join(fmt.Errorf("write backup part %d: %w", index, copyErr), cleanupBackupFiles(partPath))
 		}
 		if closeErr != nil {
-			_ = os.Remove(partPath)
-			return nil, fmt.Errorf("close backup part %d: %w", index, closeErr)
+			return nil, errors.Join(fmt.Errorf("close backup part %d: %w", index, closeErr), cleanupBackupFiles(partPath))
 		}
 
 		parts = append(parts, localBackupPart{

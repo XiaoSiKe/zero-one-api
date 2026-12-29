@@ -306,6 +306,9 @@ export default function Threads({
         }
       }
 
+      let lastWidth = 0
+      let lastHeight = 0
+      let lastDpr = 0
       resize = () => {
         if (!renderer) return
         const { clientWidth, clientHeight } = container
@@ -319,6 +322,12 @@ export default function Threads({
             ? (baseDpr * maxRenderDimension) / longestSide
             : baseDpr
 
+        // The first ResizeObserver delivery often repeats the synchronous
+        // initial measurement. Resizing a canvas also clears its drawing buffer.
+        if (clientWidth === lastWidth && clientHeight === lastHeight && dpr === lastDpr) return
+        lastWidth = clientWidth
+        lastHeight = clientHeight
+        lastDpr = dpr
         renderer.dpr = dpr
         renderer.setSize(clientWidth, clientHeight)
         program.uniforms.iResolution.value.set(
@@ -419,7 +428,6 @@ export default function Threads({
       }
 
       resize()
-      if (deterministicVisual || reducedMotion || mode === 'static') renderFrame(0)
       syncAnimation()
 
       return cleanup

@@ -219,6 +219,7 @@ func (s *ConcurrencyService) CleanupStaleProcessSlots(ctx context.Context) error
 const (
 	// 默认等待队列额外槽位
 	defaultExtraWaitSlots = 20
+	maxLocalSlotWaiters   = 4096
 
 	defaultAccountLoadBatchCacheTTL = 200 * time.Millisecond
 	accountLoadBatchFetchTimeout    = 3 * time.Second
@@ -231,10 +232,72 @@ const (
 type ConcurrencyService struct {
 	cache ConcurrencyCache
 
+	waiterCount atomic.Int64
+	waiterMu    sync.Mutex
+	waiters     map[slotKey]*slotWaiters
+
 	accountLoadCacheTTL atomic.Int64
 	accountLoadCacheMu  sync.RWMutex
 	accountLoadCache    map[string]cachedAccountLoadBatch
 	accountLoadGroup    singleflight.Group
+}
+
+type slotKey struct {
+	scope string
+	id    int64
+}
+
+type slotWaiters struct {
+	released chan struct{}
+	refs     int
+}
+
+// SubscribeSlotRelease lets one local waiter retry promptly after a successful
+// release. This is only a hint: every retry must acquire through Redis. The
+// timer still covers remote releases, missed signals and subscription overflow.
+// The caller must unsubscribe on all exits, including timeout and cancellation.
+func (s *ConcurrencyService) SubscribeSlotRelease(scope string, id int64) (<-chan struct{}, func()) {
+	s.waiterMu.Lock()
+	defer s.waiterMu.Unlock()
+	if s.waiterCount.Load() >= maxLocalSlotWaiters {
+		return nil, func() {}
+	}
+	if s.waiters == nil {
+		s.waiters = make(map[slotKey]*slotWaiters)
+	}
+	key := slotKey{scope, id}
+	group := s.waiters[key]
+	if group == nil {
+		group = &slotWaiters{released: make(chan struct{}, 1)}
+		s.waiters[key] = group
+	}
+	group.refs++
+	s.waiterCount.Add(1)
+	return group.released, sync.OnceFunc(func() {
+		s.waiterMu.Lock()
+		defer s.waiterMu.Unlock()
+		group.refs--
+		if group.refs == 0 {
+			delete(s.waiters, key)
+		}
+		s.waiterCount.Add(-1)
+	})
+}
+
+func (s *ConcurrencyService) signalSlotRelease(scope string, id int64) {
+	if s.waiterCount.Load() == 0 {
+		return
+	}
+	s.waiterMu.Lock()
+	defer s.waiterMu.Unlock()
+	if group := s.waiters[slotKey{scope, id}]; group != nil {
+		// Never broadcast or block the releasing request. Coalesce hints
+		// while every local waiter is already checking Redis or sending a ping.
+		select {
+		case group.released <- struct{}{}:
+		default:
+		}
+	}
 }
 
 type cachedAccountLoadBatch struct {
@@ -364,7 +427,9 @@ func (s *ConcurrencyService) AcquireAccountSlot(ctx context.Context, accountID i
 				defer cancel()
 				if err := s.cache.ReleaseAccountSlot(bgCtx, accountID, requestID); err != nil {
 					logger.LegacyPrintf("service.concurrency", "Warning: failed to release account slot for %d (req=%s): %v", accountID, requestID, err)
+					return
 				}
+				s.signalSlotRelease("account", accountID)
 			},
 		}, nil
 	}
@@ -403,7 +468,9 @@ func (s *ConcurrencyService) AcquireUserSlot(ctx context.Context, userID int64, 
 				defer cancel()
 				if err := s.cache.ReleaseUserSlot(bgCtx, userID, requestID); err != nil {
 					logger.LegacyPrintf("service.concurrency", "Warning: failed to release user slot for %d (req=%s): %v", userID, requestID, err)
+					return
 				}
+				s.signalSlotRelease("user", userID)
 			},
 		}, nil
 	}

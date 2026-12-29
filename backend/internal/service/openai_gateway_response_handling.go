@@ -794,8 +794,13 @@ func (s *OpenAIGatewayService) handleStreamingResponseWithReasoning(ctx context.
 				line = s.replaceModelInSSELine(line, mappedModel, originalModel)
 			}
 			startsClientOutput := forceFlushFailedEvent || openAIStreamDataStartsClientOutput(data, eventType)
-			startsVisibleOutput := openAIStreamDataStartsVisibleOutput(data, eventType)
-			startsTTFTOutput := openAIStreamDataStartsTTFT(data, eventType, forceFlushFailedEvent, ttftMode)
+			// Reuse the first visible event for visible-mode TTFT. Once it has
+			// been delimited, later frames cannot change the first-output decision.
+			startsVisibleOutput := !httpVisibleOutputReady && !openAIStreamEventIsMetadata(eventType) && openAIStreamDataStartsVisibleOutput(data, eventType)
+			startsTTFTOutput := startsVisibleOutput
+			if ttftMode != OpenAITTFTModeVisible {
+				startsTTFTOutput = firstTokenMs == nil && openAIStreamDataStartsTTFT(data, eventType, forceFlushFailedEvent, ttftMode)
+			}
 			eventStartsVisibleOutput = eventStartsVisibleOutput || startsVisibleOutput
 			if stageFirstOutput {
 				eventStartsClientOutput = eventStartsClientOutput || startsClientOutput
@@ -975,12 +980,19 @@ func (s *OpenAIGatewayService) handleStreamingResponseWithReasoning(ctx context.
 	events := make(chan scanEvent, openAIFirstOutputEventQueueSize(guardFirstOutput))
 	done := make(chan struct{})
 	queueBudget := newSSEQueueBudget(s.cfg)
+	// There is one scanner and it waits for each guarded line before
+	// scanning the next. One stream-local acknowledgment suffices, even
+	// when draining pending events after a timeout.
+	var processed chan struct{}
+	if stageFirstOutput {
+		processed = make(chan struct{}, 1)
+	}
 	sendEvent := func(ev scanEvent) bool {
 		if !queueBudget.acquire(len(ev.line), done) {
 			return false
 		}
 		if firstOutputScanGuard.Load() {
-			ev.processed = make(chan struct{})
+			ev.processed = processed
 		}
 		select {
 		case events <- ev:
@@ -1000,7 +1012,7 @@ func (s *OpenAIGatewayService) handleStreamingResponseWithReasoning(ctx context.
 	}
 	markEventProcessed := func(ev scanEvent) {
 		if ev.processed != nil {
-			close(ev.processed)
+			ev.processed <- struct{}{}
 		}
 	}
 	var lastReadAt int64
@@ -1125,6 +1137,9 @@ func (s *OpenAIGatewayService) handleStreamingResponseWithReasoning(ctx context.
 			}
 			_ = resp.Body.Close()
 			for ev := range events {
+				// An in-flight read can finish after Close with several lines.
+				// Return each reservation so the producer can finish draining.
+				queueBudget.release(len(ev.line))
 				markEventProcessed(ev)
 			}
 			return resultWithUsage(), s.newOpenAIFirstOutputTimeoutError(

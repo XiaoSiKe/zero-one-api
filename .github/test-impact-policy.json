@@ -74,6 +74,10 @@
       "impact": { "landing": true, "visual_scope": "full", "frontend_security": true }
     },
     {
+      "patterns": ["deploy/zero-one/recovered-frontend/landing-v2/**"],
+      "impact": { "landing": true, "deployment": true, "visual_scope": "full" }
+    },
+    {
       "patterns": ["landing/**"],
       "impact": { "landing": true, "visual_scope": "full" }
     },

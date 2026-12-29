@@ -115,6 +115,23 @@ func (s *openAISSEJSONDocumentScanner) nextLine() (string, bool) {
 	return "", false
 }
 
+// Repair requires at least two objects with a type field. Without a closing
+// brace followed by an opening brace (possibly separated by JSON whitespace),
+// skip the full-document validation and byte copy on ordinary SSE lines.
+// The decoder still decides every candidate, including braces inside strings.
+func mayContainJoinedOpenAIObjects(data string) bool {
+	for {
+		_, rest, found := strings.Cut(data, "}")
+		if !found {
+			return false
+		}
+		data = strings.TrimLeft(rest, " \t\r\n")
+		if strings.HasPrefix(data, "{") {
+			return true
+		}
+	}
+}
+
 func (s *openAISSEJSONDocumentScanner) Scan() bool {
 	if len(s.pending) > 0 {
 		s.current = s.pending[0]
@@ -134,7 +151,7 @@ func (s *openAISSEJSONDocumentScanner) Scan() bool {
 		s.current = line
 		return true
 	}
-	if len(data) > maxOpenAIConcatenatedJSONBytes {
+	if len(data) > maxOpenAIConcatenatedJSONBytes || !mayContainJoinedOpenAIObjects(data) {
 		s.current = line
 		return true
 	}

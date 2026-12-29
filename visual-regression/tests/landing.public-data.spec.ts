@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { seedLanding } from './fixtures/api'
+import { existsSync } from 'node:fs'
 import { extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -14,10 +15,41 @@ for (const surface of ['source', 'recovered'] as const) {
         const pathname = new URL(route.request().url()).pathname
         if (pathname !== '/' && !pathname.startsWith('/_landing/')) return route.fallback()
         const relative = pathname === '/' ? 'index.html' : pathname.slice('/_landing/'.length)
-        const path = fileURLToPath(new URL(`../../deploy/zero-one/recovered-frontend/landing/${relative}`, import.meta.url))
+        const root = new URL('../../deploy/zero-one/recovered-frontend/', import.meta.url)
+        const overlay = fileURLToPath(new URL(`landing-v2/${relative}`, root))
+        const path = existsSync(overlay) ? overlay : fileURLToPath(new URL(`landing/${relative}`, root))
         const contentType = ({ '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css' } as Record<string, string>)[extname(path)]
         await route.fulfill({ path, ...(contentType ? { contentType } : {}) })
       })
+    })
+
+    test('paints the hero while settings are pending without authorizing capabilities', async ({ page }) => {
+      await seedLanding(page)
+      let resume!: () => void
+      const held = new Promise<void>((resolve) => { resume = resolve })
+      let requests = 0
+      const capabilities: string[] = []
+      page.on('request', request => {
+        if (/\/(model-plaza|channel-status\/summary)$/.test(request.url())) capabilities.push(request.url())
+      })
+      await page.route('**/api/v1/settings/public*', async route => {
+        requests++
+        await held
+        await route.fallback()
+      })
+      try {
+        await page.goto('http://127.0.0.1:4174/', { waitUntil: 'domcontentloaded' })
+        await expect(page.locator('#hero-title')).toBeVisible()
+        await expect(page.locator('#pricing[aria-busy="true"]')).toBeAttached()
+        await expect(page.locator('a[href="/register"]')).toHaveCount(0)
+        await expect.poll(() => requests).toBe(1)
+        expect(capabilities).toEqual([])
+      } finally {
+        resume()
+      }
+      await expect(page.locator('.price-table tbody tr').first()).toBeVisible()
+      expect(requests).toBe(1)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     })
 
     for (const session of ['anonymous', 'returning-user'] as const) {

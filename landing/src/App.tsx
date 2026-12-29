@@ -19,7 +19,7 @@ import type { ModelPlazaData } from './lib/modelPlaza'
 import { canLoadBrandImage } from './siteConfig'
 
 interface AppProps {
-  initialSettings: PublicSettings | null
+  initialSettings?: PublicSettings | null
 }
 
 function readConsoleHomePath(): '/dashboard' | '/admin/dashboard' | null {
@@ -84,7 +84,7 @@ export default function App({ initialSettings }: AppProps) {
     )
     elements.forEach((element) => observer.observe(element))
     return () => observer.disconnect()
-  }, [resolvedSettings === null, settings.publicChannelStatusEnabled])
+  }, [resolvedSettings === undefined, resolvedSettings === null, settings.publicChannelStatusEnabled])
 
   const configuredLogo =
     canLoadBrandImage(settings.siteLogo) && !failedLogoUrls.has(settings.siteLogo)
@@ -96,7 +96,7 @@ export default function App({ initialSettings }: AppProps) {
   const siteSettings = { ...settings, siteLogo: visibleLogo }
 
   return (
-    <div ref={shellRef} className="site-shell">
+    <div ref={shellRef} className="site-shell" data-settings-pending={resolvedSettings === undefined || undefined}>
       <Threads
         color={[1, 1, 1]}
         amplitude={1}
@@ -140,7 +140,11 @@ export default function App({ initialSettings }: AppProps) {
             />
             <QuickStart docUrl={siteSettings.landingTutorialUrl || siteSettings.docUrl} />
           </div>
-          {resolvedSettings === null ? (
+          {resolvedSettings === undefined ? (
+            <section id="pricing" className="section pricing-section" aria-busy="true">
+              <p className="pricing-message" role="status">正在读取实时价格…</p>
+            </section>
+          ) : resolvedSettings === null ? (
             <section id="pricing" className="section pricing-section" aria-label="官网数据读取失败">
               <div className="pricing-message" role="status">
                 <span className="pricing-message-mark" aria-hidden="true" />

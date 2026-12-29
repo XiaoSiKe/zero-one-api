@@ -82,6 +82,14 @@ test('Console API-only changes do not rebuild recovered UI adapters', () => {
   assert.equal(impact.visual_scope, 'none')
 })
 
+test('versioned Landing resources exercise their source, Edge and browser contracts', () => {
+  const impact = selectTestImpact(['deploy/zero-one/recovered-frontend/landing-v2/assets/entry.js'], policy)
+  assert.equal(impact.reason, 'matched-policy')
+  assert.equal(impact.landing, true)
+  assert.equal(impact.deployment, true)
+  assert.equal(impact.visual_scope, 'full')
+})
+
 test('storage maintenance changes run deployment checks without Chromium', () => {
   const impact = selectTestImpact(['deploy/zero-one/storage-maintenance.py'], policy)
   assert.equal(impact.deployment, true)

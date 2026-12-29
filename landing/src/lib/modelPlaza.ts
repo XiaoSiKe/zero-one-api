@@ -488,7 +488,9 @@ export async function fetchModelPlaza(
     }
     const data = parseModelPlazaResponse(payload)
     if (!data) return { status: 'error', reason: 'invalid-response' }
-    const hasDisplayableModels = listLandingPlatforms(data).length > 0
+    const hasDisplayableModels = data.groups.some((group) =>
+      group.models.some((model) => model.pricing && Number.isFinite(rowScore(group, model.pricing))),
+    )
     return hasDisplayableModels ? { status: 'success', data } : { status: 'empty', data }
   } catch {
     if (timedOut) return { status: 'error', reason: 'timeout' }
@@ -705,30 +707,39 @@ function rowScore(
   return first === null ? Number.POSITIVE_INFINITY : first * requestRate(group, pricing.billingMode)
 }
 
+interface PriceCandidate {
+  key: string
+  model: string
+  platformFilter: string
+  groupName: string
+  group: ModelPlazaGroup
+  source: ModelPlazaModel
+  pricing: ModelPricing
+  score: number
+  hasOfficialOutput: boolean
+}
+
 function toLandingPriceRow(
-  group: ModelPlazaGroup,
-  model: ModelPlazaModel,
+  candidate: PriceCandidate,
   serverUtcOffset: string,
   now?: Date,
-): (LandingPriceRow & { score: number }) | null {
-  if (!model.pricing) return null
-  const score = rowScore(group, model.pricing, now, serverUtcOffset)
-  if (!Number.isFinite(score)) return null
-  const mode = model.pricing.billingMode
+): LandingPriceRow {
+  const { group, source: model, pricing, key, platformFilter } = candidate
+  const mode = pricing.billingMode
   const rate = mode === 'token'
     ? effectiveRate(group, now, serverUtcOffset)
     : requestRate(group, mode)
   return {
-    key: `${model.platform.toLowerCase()}:${model.name.toLowerCase()}:${mode}`,
+    key,
     model: model.name,
     platform: model.platform,
-    platformFilter: platformFilterFor(model.platform),
+    platformFilter,
     groupId: group.id,
     groupName: group.name,
     subscriptionType: group.subscriptionType,
     billingMode: mode,
     unit: mode === 'token' ? '¥/1M tokens' : mode === 'image' ? '¥/张' : '¥/次',
-    prices: buildPriceLines(group, model.pricing, now, serverUtcOffset),
+    prices: buildPriceLines(group, pricing, now, serverUtcOffset),
     officialInput: formatPrice(model.officialPricing?.inputPrice, PER_MILLION),
     officialOutput: formatPrice(model.officialPricing?.outputPrice, PER_MILLION),
     officialCacheWrite: formatPrice(model.officialPricing?.cacheWritePrice, PER_MILLION),
@@ -736,21 +747,17 @@ function toLandingPriceRow(
     effectiveRate: rate,
     effectiveRateLabel: `${formatNumber(rate, 0)}×`,
     peakNote: mode === 'token' ? formatPeakNote(group, serverUtcOffset) : '',
-    score,
   }
 }
 
-function compareRows(
-  a: LandingPriceRow & { score: number },
-  b: LandingPriceRow & { score: number },
-): number {
-  const tokenA = a.billingMode === 'token'
-  const tokenB = b.billingMode === 'token'
+const modelNameOrder = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
+
+function compareRows(a: PriceCandidate, b: PriceCandidate): number {
+  const tokenA = a.pricing.billingMode === 'token'
+  const tokenB = b.pricing.billingMode === 'token'
   if (tokenA !== tokenB) return tokenA ? -1 : 1
-  const officialA = a.officialOutput === '—' ? Number.NEGATIVE_INFINITY : 1
-  const officialB = b.officialOutput === '—' ? Number.NEGATIVE_INFINITY : 1
-  if (officialA !== officialB) return officialB - officialA
-  return b.model.localeCompare(a.model, 'en', { numeric: true, sensitivity: 'base' })
+  if (a.hasOfficialOutput !== b.hasOfficialOutput) return a.hasOfficialOutput ? -1 : 1
+  return modelNameOrder.compare(b.model, a.model)
 }
 
 function orderLandingPlatforms(platforms: Iterable<string>): string[] {
@@ -772,22 +779,20 @@ export function listLandingPlatforms(
   data: ModelPlazaData,
   options: Pick<SelectPriceRowsOptions, 'serverUtcOffset' | 'now'> = {},
 ): string[] {
-  const platforms: string[] = []
+  const platforms = new Set<string>()
   for (const group of data.groups) {
     for (const model of group.models) {
-      const row = toLandingPriceRow(
-        group,
-        model,
-        options.serverUtcOffset ?? '',
-        options.now,
-      )
-      if (row) platforms.push(row.platformFilter)
+      const platform = platformFilterFor(model.platform)
+      if (platforms.has(platform) || !model.pricing) continue
+      if (Number.isFinite(rowScore(group, model.pricing, options.now, options.serverUtcOffset))) {
+        platforms.add(platform)
+      }
     }
   }
   return orderLandingPlatforms(platforms)
 }
 
-export function filterPriceRows<Row extends LandingPriceRow>(
+export function filterPriceRows<Row extends Pick<LandingPriceRow, 'model' | 'groupName' | 'platformFilter'>>(
   rows: readonly Row[],
   platform: LandingPlatformFilter = 'all',
   search = '',
@@ -799,57 +804,80 @@ export function filterPriceRows<Row extends LandingPriceRow>(
   })
 }
 
-/**
- * Flattens groups, prefers a standard public group and then its cheapest
- * comparable offer for duplicates, balances platforms, and caps output at 8.
- */
-export function selectRepresentativePriceRows(
+// Rebuild when the catalog or pricing clock changes. Search never re-scores
+// offers, and it must run after duplicate resolution to preserve group visibility.
+export function prepareLandingPrices(
   data: ModelPlazaData,
-  options: SelectPriceRowsOptions = {},
-): LandingPriceRow[] {
-  const byModel = new Map<string, LandingPriceRow & { score: number }>()
+  options: Pick<SelectPriceRowsOptions, 'serverUtcOffset' | 'now'> = {},
+) {
+  const { now, serverUtcOffset = '' } = options
+  const byModel = new Map<string, PriceCandidate>()
+  const visible = new Set<string>()
   for (const group of data.groups) {
     for (const model of group.models) {
-      const row = toLandingPriceRow(group, model, options.serverUtcOffset ?? '', options.now)
-      if (!row) continue
-      const existing = byModel.get(row.key)
-      const rowIsStandard = row.subscriptionType === 'standard'
-      const existingIsStandard = existing?.subscriptionType === 'standard'
+      const pricing = model.pricing
+      if (!pricing) continue
+      const score = rowScore(group, pricing, now, serverUtcOffset)
+      if (!Number.isFinite(score)) continue
+      const platformFilter = platformFilterFor(model.platform)
+      visible.add(platformFilter)
+      const key = `${model.platform.toLowerCase()}:${model.name.toLowerCase()}:${pricing.billingMode}`
+      const existing = byModel.get(key)
+      const standard = group.subscriptionType === 'standard'
+      const existingStandard = existing?.group.subscriptionType === 'standard'
       if (
         !existing ||
-        (rowIsStandard && !existingIsStandard) ||
-        (rowIsStandard === existingIsStandard &&
-          (row.score < existing.score ||
-            (row.score === existing.score && row.groupName.localeCompare(existing.groupName) < 0)))
+        (standard && !existingStandard) ||
+        (standard === existingStandard &&
+          (score < existing.score ||
+            (score === existing.score && group.name.localeCompare(existing.groupName) < 0)))
       ) {
-        byModel.set(row.key, row)
+        const official = model.officialPricing?.outputPrice
+        byModel.set(key, {
+          key, group, source: model, pricing, score, platformFilter,
+          model: model.name, groupName: group.name,
+          hasOfficialOutput: official != null && Number.isFinite(official) && official >= 0,
+        })
       }
     }
   }
 
-  const requestedLimit = Number.isFinite(options.limit) ? Math.floor(options.limit ?? MAX_LANDING_ROWS) : MAX_LANDING_ROWS
-  const limit = Math.max(0, Math.min(MAX_LANDING_ROWS, requestedLimit))
-  const platform = options.platform ?? 'all'
-  const filtered = filterPriceRows([...byModel.values()], platform, options.search).sort(compareRows)
-  if (platform !== 'all') return filtered.slice(0, limit).map(({ score: _, ...row }) => row)
+  const sorted = [...byModel.values()].sort(compareRows)
+  const format = (candidate: PriceCandidate) => toLandingPriceRow(candidate, serverUtcOffset, now)
 
-  const order = orderLandingPlatforms(filtered.map((row) => row.platformFilter))
-  const buckets = new Map<string, Array<LandingPriceRow & { score: number }>>(
-    order.map((category) => [category, []]),
-  )
-  for (const row of filtered) buckets.get(row.platformFilter)?.push(row)
+  function select({ platform = 'all', search, limit = MAX_LANDING_ROWS }:
+    Pick<SelectPriceRowsOptions, 'platform' | 'search' | 'limit'> = {}): LandingPriceRow[] {
+    const count = Number.isFinite(limit) ? Math.max(0, Math.min(MAX_LANDING_ROWS, Math.floor(limit))) : MAX_LANDING_ROWS
+    if (!count) return []
+    const filtered = filterPriceRows(sorted, platform, search)
+    if (platform !== 'all') return filtered.slice(0, count).map(format)
 
-  const selected: Array<LandingPriceRow & { score: number }> = []
-  while (selected.length < limit) {
-    let added = false
-    for (const category of order) {
-      const row = buckets.get(category)?.shift()
-      if (!row) continue
-      selected.push(row)
-      added = true
-      if (selected.length === limit) break
+    const buckets = new Map<string, PriceCandidate[]>()
+    for (const row of filtered) {
+      const bucket = buckets.get(row.platformFilter)
+      if (!bucket) buckets.set(row.platformFilter, [row])
+      else if (bucket.length < count) bucket.push(row)
     }
-    if (!added) break
+    const order = orderLandingPlatforms(buckets.keys())
+    const selected: LandingPriceRow[] = []
+    for (let index = 0; index < count; index++) {
+      const before = selected.length
+      for (const category of order) {
+        const row = buckets.get(category)?.[index]
+        if (row) selected.push(format(row))
+        if (selected.length === count) return selected
+      }
+      if (selected.length === before) break
+    }
+    return selected
   }
-  return selected.map(({ score: _, ...row }) => row)
+
+  return { platforms: orderLandingPlatforms(visible), select }
+}
+
+export function selectRepresentativePriceRows(
+  data: ModelPlazaData,
+  options: SelectPriceRowsOptions = {},
+): LandingPriceRow[] {
+  return prepareLandingPrices(data, options).select(options)
 }

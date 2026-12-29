@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	middleware2 "github.com/Wei-Shaw/sub2api/internal/server/middleware"
@@ -495,4 +496,161 @@ func TestSetClaudeCodeClientContext_ParsedRequestProbeWithoutSystemPrompt(t *tes
 	c2.Request.Header.Set("User-Agent", "claude-cli/2.1.260 (external, cli)")
 	SetClaudeCodeClientContext(c2, nil, &service.ParsedRequest{Model: "claude-sonnet-4-5", MaxTokens: 64})
 	require.False(t, service.IsClaudeCodeClient(c2.Request.Context()))
+}
+
+func TestConcurrencySlotReleaseWakesWaiter(t *testing.T) {
+	for _, scope := range []string{"user", "account", "user-ws"} {
+		t.Run(scope, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				cache := &helperConcurrencyCacheStub{userSeq: []bool{true, false, true}, accountSeq: []bool{true, false, true}, waitAllowed: true}
+				svc := service.NewConcurrencyService(cache)
+				helper := NewConcurrencyHelper(svc, SSEPingFormatNone, 0)
+				c, _ := newHelperTestContext(http.MethodPost, "/v1/responses")
+				acquire := func() (func(), error) {
+					started := false
+					switch scope {
+					case "account":
+						return helper.AcquireAccountSlotWithWaitTimeout(c, 42, 1, time.Second, false, &started)
+					case "user-ws":
+						return helper.AcquireUserSlotForAPIKeyWithWait(c.Request.Context(), 42, 1, 0, time.Second)
+					default:
+						return helper.acquireUserSlotWithWaitTimeout(c, 42, 1, time.Second, false, &started)
+					}
+				}
+				first, err := acquire()
+				require.NoError(t, err)
+				done := make(chan error, 1)
+				go func() {
+					next, err := acquire()
+					if next != nil {
+						next()
+					}
+					done <- err
+				}()
+				synctest.Wait()
+				time.Sleep(5 * time.Millisecond)
+				start := time.Now()
+				first()
+				require.NoError(t, <-done)
+				t.Logf("release to next acquisition: %v", time.Since(start))
+				require.Less(t, time.Since(start), initialBackoff/2)
+				if scope == "account" {
+					require.Equal(t, 3, cache.accountAcquireCalls)
+				} else {
+					require.Equal(t, 3, cache.userAcquireCalls)
+					require.Equal(t, 1, cache.waitDecrementCalls)
+				}
+			})
+		})
+	}
+}
+
+// Time a local handoff after the previous request held the slot for 5 ms.
+// The cache is in memory so this isolates scheduling delay from network I/O.
+func BenchmarkConcurrencySlotHandoff(b *testing.B) {
+	for range b.N {
+		b.StopTimer()
+		cache := &helperConcurrencyCacheStub{userSeq: []bool{true, false, true}, waitAllowed: true}
+		helper := NewConcurrencyHelper(service.NewConcurrencyService(cache), SSEPingFormatNone, 0)
+		ctx := context.Background()
+		first, acquired, err := helper.TryAcquireUserSlot(ctx, 42, 1)
+		if err != nil || !acquired {
+			b.Fatal("initial acquisition failed")
+		}
+		waiting := make(chan struct{})
+		cache.waitIncrementHook = func() { close(waiting) }
+		done := make(chan error, 1)
+		go func() {
+			next, err := helper.AcquireUserSlotForAPIKeyWithWait(ctx, 42, 1, 0, time.Second)
+			if next != nil {
+				next()
+			}
+			done <- err
+		}()
+		<-waiting
+		time.Sleep(5 * time.Millisecond)
+		b.StartTimer()
+		first()
+		if err := <-done; err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+func TestConcurrencySlotReleaseOnlyWakesOneWaiter(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		const n = 16
+		cache := &helperConcurrencyCacheStub{userSeq: make([]bool, n+2), waitAllowed: true}
+		cache.userSeq[0], cache.userSeq[n+1] = true, true
+		helper := NewConcurrencyHelper(service.NewConcurrencyService(cache), SSEPingFormatNone, 0)
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		first, ok, err := helper.TryAcquireUserSlot(ctx, 7, 1)
+		require.NoError(t, err)
+		require.True(t, ok)
+		type outcome struct {
+			release func()
+			err     error
+		}
+		done := make(chan outcome, n)
+		for range n {
+			go func() {
+				release, err := helper.AcquireUserSlotForAPIKeyWithWait(ctx, 7, 1, 0, time.Second)
+				done <- outcome{release, err}
+			}()
+		}
+		synctest.Wait()
+		require.Equal(t, n, cache.waitIncrementCalls)
+		first()
+		synctest.Wait()
+		require.Len(t, done, 1)
+		winner := <-done
+		require.NoError(t, winner.err)
+		require.NotNil(t, winner.release)
+		require.Equal(t, n+2, cache.userAcquireCalls)
+		cancel()
+		for range n - 1 {
+			result := <-done
+			require.ErrorIs(t, result.err, context.Canceled)
+			require.Nil(t, result.release)
+		}
+		winner.release()
+		require.Equal(t, n, cache.waitDecrementCalls)
+		require.Equal(t, n+2, cache.userAcquireCalls)
+	})
+}
+
+func TestConcurrencySlotReleaseStillChecksRedisAndKeepsPolling(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		// A remote request takes the released slot first. Its eventual release
+		// is invisible locally and must be picked up by the original timer.
+		cache := &helperConcurrencyCacheStub{accountSeq: []bool{true, false, false, true}}
+		helper := NewConcurrencyHelper(service.NewConcurrencyService(cache), SSEPingFormatNone, 0)
+		c, _ := newHelperTestContext(http.MethodPost, "/v1/responses")
+		first, ok, err := helper.TryAcquireAccountSlot(c.Request.Context(), 17, 1)
+		require.NoError(t, err)
+		require.True(t, ok)
+		start := time.Now()
+		done := make(chan error, 1)
+		go func() {
+			started := false
+			next, err := helper.AcquireAccountSlotWithWaitTimeout(c, 17, 1, time.Second, false, &started)
+			if next != nil {
+				next()
+			}
+			done <- err
+		}()
+		synctest.Wait()
+		time.Sleep(5 * time.Millisecond)
+		first()
+		synctest.Wait()
+		require.Empty(t, done)
+		cache.mu.Lock()
+		attemptsBeforePoll := cache.accountAcquireCalls
+		cache.mu.Unlock()
+		require.Equal(t, 3, attemptsBeforePoll)
+		require.NoError(t, <-done)
+		require.Equal(t, initialBackoff, time.Since(start))
+		require.Equal(t, 4, cache.accountAcquireCalls)
+	})
 }

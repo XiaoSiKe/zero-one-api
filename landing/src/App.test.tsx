@@ -99,6 +99,26 @@ describe("public site", () => {
     vi.unstubAllGlobals();
   });
 
+  it("shows the homepage before slow settings without granting capabilities early", async () => {
+    let finish!: (response: Response) => void;
+    const request = vi.fn(() => new Promise<Response>(resolve => { finish = resolve; }));
+    vi.stubGlobal("fetch", request);
+    render(<App />);
+    expect(screen.getByRole("heading", {level: 1})).toBeTruthy();
+    expect(screen.getByText("正在读取实时价格…")).toBeTruthy();
+    expect(screen.queryByText("官网数据暂时无法加载")).toBeNull();
+    expect(screen.queryByRole("link", {name: "注册账号"})).toBeNull();
+    expect(mocks.fetchModelPlaza).not.toHaveBeenCalled();
+    expect(mocks.fetchChannelStatus).not.toHaveBeenCalled();
+    await act(async () => { await Promise.resolve(); });
+    expect(request).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      finish(Response.json({code: 0, data: {registration_enabled: true, model_plaza_enabled: true}}));
+    });
+    expect(screen.getAllByRole("link", {name: "注册账号"}).length).toBeGreaterThan(0);
+    expect(mocks.fetchModelPlaza).toHaveBeenCalledTimes(1);
+  });
+
   it("renders configured public settings and hides registration when disabled", async () => {
     renderApp(
       settings({

@@ -2,6 +2,7 @@ package service
 
 import (
 	"encoding/json"
+	"strings"
 
 	"github.com/Wei-Shaw/sub2api/internal/pkg/apicompat"
 )
@@ -11,6 +12,26 @@ import (
 type anthropicBufferedResponse struct {
 	response *apicompat.AnthropicResponse
 	usage    ClaudeUsage
+	blocks   map[int]*anthropicBlockBuffer
+}
+
+// Keep builders at stable addresses even when Content grows or deltas for
+// different blocks interleave. Their strings are immutable prefix snapshots.
+type anthropicBlockBuffer struct {
+	text, thinking, signature strings.Builder
+	input                     rawInputBuffer
+}
+
+func appendBufferedString(buf *strings.Builder, initial, delta string) string {
+	if delta == "" {
+		return initial
+	}
+	if buf.String() != initial {
+		buf.Reset()
+		_, _ = buf.WriteString(initial)
+	}
+	_, _ = buf.WriteString(delta)
+	return buf.String()
 }
 
 func (b *anthropicBufferedResponse) add(event apicompat.AnthropicStreamEvent) {
@@ -18,6 +39,7 @@ func (b *anthropicBufferedResponse) add(event apicompat.AnthropicStreamEvent) {
 	case "message_start":
 		if event.Message != nil {
 			b.response = event.Message
+			b.blocks = nil
 			mergeAnthropicUsage(&b.usage, event.Message.Usage)
 		}
 	case "message_delta":
@@ -39,16 +61,24 @@ func (b *anthropicBufferedResponse) add(event apicompat.AnthropicStreamEvent) {
 		if idx < 0 || idx >= len(b.response.Content) {
 			return
 		}
+		if b.blocks == nil {
+			b.blocks = make(map[int]*anthropicBlockBuffer)
+		}
+		buf := b.blocks[idx]
+		if buf == nil {
+			buf = &anthropicBlockBuffer{}
+			b.blocks[idx] = buf
+		}
 		block := &b.response.Content[idx]
 		switch event.Delta.Type {
 		case "text_delta":
-			block.Text += event.Delta.Text
+			block.Text = appendBufferedString(&buf.text, block.Text, event.Delta.Text)
 		case "thinking_delta":
-			block.Thinking += event.Delta.Thinking
+			block.Thinking = appendBufferedString(&buf.thinking, block.Thinking, event.Delta.Thinking)
 		case "signature_delta":
-			block.Signature += event.Delta.Signature
+			block.Signature = appendBufferedString(&buf.signature, block.Signature, event.Delta.Signature)
 		case "input_json_delta":
-			block.Input = appendRawJSON(block.Input, event.Delta.PartialJSON)
+			block.Input = buf.input.appendJSON(block.Input, event.Delta.PartialJSON)
 		}
 	}
 }
@@ -106,15 +136,50 @@ func mergeAnthropicUsage(dst *ClaudeUsage, src apicompat.AnthropicUsage) {
 	}
 }
 
-// appendRawJSON appends tool-input fragments after the initial empty object.
-func appendRawJSON(existing json.RawMessage, fragment string) json.RawMessage {
-	// Anthropic initializes tool_use.input to {} in content_block_start, then
-	// streams the actual input through input_json_delta events. Treat that empty
-	// object as a placeholder instead of prefixing it to the streamed JSON.
-	var existingObject map[string]json.RawMessage
-	isEmptyObject := json.Unmarshal(existing, &existingObject) == nil && existingObject != nil && len(existingObject) == 0
-	if len(existing) == 0 || isEmptyObject {
-		return json.RawMessage(fragment)
+// A tool input may start with an empty object placeholder. Inspect only new
+// bytes, including for split braces and arbitrarily long whitespace prefixes.
+type rawInputBuffer struct {
+	started bool
+	prefix  uint8
+}
+
+const (
+	beforeObject uint8 = iota
+	openObject
+	emptyObject
+	nonEmptyInput
+)
+
+func (b *rawInputBuffer) scan(data []byte) {
+	for _, c := range data {
+		if b.prefix == nonEmptyInput {
+			return
+		}
+		switch {
+		case c == ' ' || c == '\t' || c == '\r' || c == '\n':
+		case b.prefix == beforeObject && c == '{':
+			b.prefix = openObject
+		case b.prefix == openObject && c == '}':
+			b.prefix = emptyObject
+		default:
+			b.prefix = nonEmptyInput
+		}
 	}
-	return json.RawMessage(string(existing) + fragment)
+}
+
+func (b *rawInputBuffer) appendJSON(input json.RawMessage, fragment string) json.RawMessage {
+	if !b.started {
+		b.started = true
+		b.scan(input)
+		// The initial slice belongs to the start event. Never reuse its capacity.
+		input = input[:len(input):len(input)]
+	}
+	if b.prefix == emptyObject {
+		input = nil
+		b.prefix = beforeObject
+	}
+	start := len(input)
+	input = append(input, fragment...)
+	b.scan(input[start:])
+	return input
 }

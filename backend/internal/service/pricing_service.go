@@ -326,12 +326,13 @@ type LiteLLMRawEntry struct {
 
 // PricingService 动态价格服务
 type PricingService struct {
-	cfg          *config.Config
-	remoteClient PricingRemoteClient
-	mu           sync.RWMutex
-	pricingData  map[string]*LiteLLMModelPricing
-	lastUpdated  time.Time
-	localHash    string
+	cfg           *config.Config
+	remoteClient  PricingRemoteClient
+	mu            sync.RWMutex
+	pricingData   map[string]*LiteLLMModelPricing
+	pricingByBase map[string]*LiteLLMModelPricing
+	lastUpdated   time.Time
+	localHash     string
 	// fallback/override 文件在最近一次成功重建时的内容指纹，定时器据此判断是否
 	// 需要从本地目录缓存重建叠加层。
 	customFilesHash string
@@ -636,9 +637,11 @@ func (s *PricingService) reloadCustomPricingLayers() error {
 		}
 	}
 
+	byBase := s.indexPricingByBase(data)
 	s.mu.Lock()
 	warnDroppedLongContextLadders(s.pricingData, data)
 	s.pricingData = data
+	s.pricingByBase = byBase
 	s.customFilesHash = fingerprint
 	s.mu.Unlock()
 
@@ -703,9 +706,11 @@ func (s *PricingService) downloadPricingData() error {
 	}
 
 	// 更新内存数据
+	byBase := s.indexPricingByBase(data)
 	s.mu.Lock()
 	warnDroppedLongContextLadders(s.pricingData, data)
 	s.pricingData = data
+	s.pricingByBase = byBase
 	s.lastUpdated = time.Now()
 	s.localHash = syncHash
 	s.customFilesHash = customFilesHash
@@ -1203,9 +1208,11 @@ func (s *PricingService) loadPricingData(filePath string) error {
 	hash := sha256.Sum256(data)
 	hashStr := hex.EncodeToString(hash[:])
 
+	byBase := s.indexPricingByBase(pricingData)
 	s.mu.Lock()
 	warnDroppedLongContextLadders(s.pricingData, pricingData)
 	s.pricingData = pricingData
+	s.pricingByBase = byBase
 	s.localHash = hashStr
 	s.customFilesHash = customFilesHash
 
@@ -1377,6 +1384,22 @@ func (s *PricingService) GetModelPricing(modelName string) *LiteLLMModelPricing 
 	return nil
 }
 
+// Build from the merged catalog off the request path. A nil entry marks
+// multiple versions, which must retain the existing lookup policy rather
+// than freezing an arbitrary map iteration winner until the next reload.
+func (s *PricingService) indexPricingByBase(data map[string]*LiteLLMModelPricing) map[string]*LiteLLMModelPricing {
+	index := make(map[string]*LiteLLMModelPricing, len(data))
+	for key, price := range data {
+		base := s.extractBaseName(strings.ToLower(key))
+		if _, seen := index[base]; seen {
+			index[base] = nil
+		} else {
+			index[base] = price
+		}
+	}
+	return index
+}
+
 // lookupIdentifiedModelPricingLocked 只做"确定性识别"的三步查找：精确键、已知拼写
 // 变体、去掉日期/版本后缀后的同名条目。它刻意不包含 matchByModelFamily /
 // matchOpenAIModel 这类按子串猜系列的兜底——那些兜底会给任意名字都返回一个价格。
@@ -1413,6 +1436,11 @@ func (s *PricingService) lookupIdentifiedModelPricingLocked(lookupCandidates []s
 	baseName := s.extractBaseName(lookupCandidates[0])
 	if baseName == "" {
 		return nil
+	}
+	if s.pricingByBase != nil {
+		if price, found := s.pricingByBase[baseName]; !found || price != nil {
+			return price
+		}
 	}
 	for key, pricing := range s.pricingData {
 		keyBase := s.extractBaseName(strings.ToLower(key))

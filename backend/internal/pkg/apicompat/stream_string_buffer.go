@@ -1,6 +1,9 @@
 package apicompat
 
-import "strings"
+import (
+	"encoding/json"
+	"strings"
+)
 
 // appendStreamString changes only how an existing cumulative string is stored.
 // Callers still publish its complete value after each delta. A caller-provided
@@ -34,15 +37,42 @@ func appendIndexedStreamString(buffers *map[int]*strings.Builder, index int, cur
 // detects sequentially diverging state copies: a mismatch creates a new buffer
 // instead of overwriting another state's accumulated prefix.
 type streamStringBytes struct {
-	data     []byte
-	snapshot string
+	data            []byte
+	snapshot        string
+	checked         int
+	depth           int
+	quoted, escaped bool
 }
 
-func appendStreamStringBytes(buffer **streamStringBytes, previous, current, delta string) []byte {
+func appendStreamStringBytes(buffer **streamStringBytes, previous, current, delta string) *streamStringBytes {
 	if *buffer == nil || (*buffer).snapshot != previous {
 		*buffer = &streamStringBytes{data: append([]byte(nil), previous...)}
 	}
 	(*buffer).data = append((*buffer).data, delta...)
 	(*buffer).snapshot = current
-	return (*buffer).data
+	return *buffer
+}
+
+// validJSON skips validation of obviously unfinished containers and strings.
+// Track only structural bytes across deltas. json.Valid remains authoritative
+// for every possible completion, including top-level scalars and invalid JSON.
+func (b *streamStringBytes) validJSON() bool {
+	for _, c := range b.data[b.checked:] {
+		switch {
+		case b.escaped:
+			b.escaped = false
+		case b.quoted && c == '\\':
+			b.escaped = true
+		case c == '"':
+			b.quoted = !b.quoted
+		case b.quoted:
+			continue
+		case c == '{' || c == '[':
+			b.depth++
+		case c == '}' || c == ']':
+			b.depth--
+		}
+	}
+	b.checked = len(b.data)
+	return b.depth == 0 && !b.quoted && json.Valid(b.data)
 }
