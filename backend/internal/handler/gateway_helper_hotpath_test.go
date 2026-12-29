@@ -645,7 +645,10 @@ func TestConcurrencySlotReleaseStillChecksRedisAndKeepsPolling(t *testing.T) {
 		first()
 		synctest.Wait()
 		require.Empty(t, done)
-		require.Equal(t, 3, cache.accountAcquireCalls)
+		cache.mu.Lock()
+		attemptsBeforePoll := cache.accountAcquireCalls
+		cache.mu.Unlock()
+		require.Equal(t, 3, attemptsBeforePoll)
 		require.NoError(t, <-done)
 		require.Equal(t, initialBackoff, time.Since(start))
 		require.Equal(t, 4, cache.accountAcquireCalls)
