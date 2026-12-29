@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "baseline_ref": "ui-approved-2026-12-28-v0233-usage",
-  "baseline_commit": "07ce7c7972f316bcbba20fed27159468669eb6f4",
+  "baseline_ref": "ui-approved-2026-12-29-v0233-perf",
+  "baseline_commit": "c10b0db1fb8c2a0e62a501f989b7cd5e649e2e22",
   "protected_paths": [
     "landing/",
     "frontend/",
@@ -108,6 +108,7 @@
         "landing/index.html",
         "landing/src/",
         "deploy/zero-one/recovered-frontend/landing/",
+        "deploy/zero-one/recovered-frontend/landing-v2/",
         "visual-regression/tests/landing.public-data.spec.ts"
       ]
     },
