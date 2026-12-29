@@ -313,31 +313,41 @@ func (h *ConcurrencyHelper) waitForUserSlot(ctx context.Context, userID int64, m
 	waitCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
+	released, unsubscribe := h.concurrencyService.SubscribeSlotRelease("user", userID)
+	defer unsubscribe()
 	backoff := initialBackoff
 	timer := time.NewTimer(backoff)
 	defer timer.Stop()
 
 	for {
+		polled := false
 		select {
 		case <-waitCtx.Done():
 			if parentErr := ctx.Err(); parentErr != nil {
 				return nil, parentErr
 			}
 			return nil, &ConcurrencyError{SlotType: "user", IsTimeout: true}
+		case <-released:
 		case <-timer.C:
-			result, err := h.concurrencyService.AcquireUserSlot(waitCtx, userID, maxConcurrency)
-			if err != nil {
-				if parentErr := ctx.Err(); parentErr != nil {
-					return nil, parentErr
-				}
-				if waitCtx.Err() != nil {
-					return nil, &ConcurrencyError{SlotType: "user", IsTimeout: true}
-				}
-				return nil, err
+			polled = true
+		}
+		if waitCtx.Err() != nil {
+			continue
+		}
+		result, err := h.concurrencyService.AcquireUserSlot(waitCtx, userID, maxConcurrency)
+		if err != nil {
+			if parentErr := ctx.Err(); parentErr != nil {
+				return nil, parentErr
 			}
-			if result.Acquired {
-				return result.ReleaseFunc, nil
+			if waitCtx.Err() != nil {
+				return nil, &ConcurrencyError{SlotType: "user", IsTimeout: true}
 			}
+			return nil, err
+		}
+		if result.Acquired {
+			return result.ReleaseFunc, nil
+		}
+		if polled {
 			backoff = nextBackoff(backoff)
 			timer.Reset(backoff)
 		}
@@ -508,11 +518,14 @@ func (h *ConcurrencyHelper) waitForSlotWithPingTimeout(c *gin.Context, slotType 
 		pingCh = pingTicker.C
 	}
 
+	released, unsubscribe := h.concurrencyService.SubscribeSlotRelease(slotType, id)
+	defer unsubscribe()
 	backoff := initialBackoff
 	timer := time.NewTimer(backoff)
 	defer timer.Stop()
 
 	for {
+		polled := false
 		select {
 		case <-ctx.Done():
 			if parentErr := c.Request.Context().Err(); parentErr != nil {
@@ -538,17 +551,23 @@ func (h *ConcurrencyHelper) waitForSlotWithPingTimeout(c *gin.Context, slotType 
 			}
 			recordGatewayStreamHeartbeat(c, written)
 			flusher.Flush()
+			continue
 
+		case <-released:
 		case <-timer.C:
-			// Try to acquire slot
-			result, err := acquireSlot()
-			if err != nil {
-				return nil, err
-			}
-
-			if result.Acquired {
-				return result.ReleaseFunc, nil
-			}
+			polled = true
+		}
+		if ctx.Err() != nil {
+			continue
+		}
+		result, err := acquireSlot()
+		if err != nil {
+			return nil, err
+		}
+		if result.Acquired {
+			return result.ReleaseFunc, nil
+		}
+		if polled {
 			backoff = nextBackoff(backoff)
 			timer.Reset(backoff)
 		}

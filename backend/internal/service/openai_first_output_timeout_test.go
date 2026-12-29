@@ -1,6 +1,7 @@
 package service
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"errors"
@@ -15,6 +16,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/Wei-Shaw/sub2api/internal/config"
@@ -797,4 +799,138 @@ func TestOpenAINativeFirstOutputFailoverKeepsAttemptHeadersPrivateAfterKeepalive
 	case <-time.After(time.Second):
 		t.Fatal("first account writer did not exit after timeout")
 	}
+}
+
+type openAIRecordedFlushes struct {
+	*httptest.ResponseRecorder
+	offsets []int
+}
+
+func (w *openAIRecordedFlushes) Flush() {
+	w.offsets = append(w.offsets, w.Body.Len())
+	w.ResponseRecorder.Flush()
+}
+
+const (
+	guardedPreamble  = "event: response.in_progress\ndata: {\"type\":\"response.in_progress\",\"response\":{\"id\":\"resp_1\"}}\n\n"
+	guardedFirstText = "data: {\"type\":\"response.output_text.delta\",\"delta\":\"first\"}\n\n"
+	guardedNextText  = "data: {\"type\":\"response.output_text.delta\",\"delta\":\"next\"}\n\n"
+	guardedCompleted = "data: {\"type\":\"response.completed\",\"response\":{\"id\":\"resp_1\",\"usage\":{\"input_tokens\":9,\"output_tokens\":2}}}\n\n"
+)
+
+func TestOpenAIFirstOutputGuardedBurstFlush(t *testing.T) {
+	const frames = 64
+	for _, mode := range []string{OpenAITTFTModeVisible, OpenAITTFTModeSemantic} {
+		t.Run(mode, func(t *testing.T) {
+			previous, _ := gatewayForwardingCache.Load().(*cachedGatewayForwardingSettings)
+			gatewayForwardingCache.Store(&cachedGatewayForwardingSettings{openAITTFTMode: mode})
+			t.Cleanup(func() { gatewayForwardingCache.Store(previous) })
+			rec := &openAIRecordedFlushes{ResponseRecorder: httptest.NewRecorder()}
+			c, _ := gin.CreateTestContext(rec)
+			c.Request = httptest.NewRequest(http.MethodPost, "/v1/responses", nil)
+			stream := strings.Repeat(guardedPreamble, frames) + guardedFirstText + strings.Repeat(guardedNextText, frames) + guardedCompleted
+			resp := &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(stream))}
+			svc := newKeepaliveForwardService(5)
+			result, err := svc.handleStreamingResponse(c.Request.Context(), resp, c, &Account{ID: 1, Platform: PlatformOpenAI}, time.Now(), "model", "model")
+			require.NoError(t, err)
+			require.NotNil(t, result.firstTokenMs)
+			require.Equal(t, 9, result.usage.InputTokens)
+			require.Equal(t, 2, result.usage.OutputTokens)
+			require.NotEmpty(t, rec.offsets)
+			first := rec.Body.String()[:rec.offsets[0]]
+			require.Equal(t, frames, strings.Count(first, "event: response.in_progress\n"))
+			require.True(t, strings.HasSuffix(first, guardedFirstText))
+			require.Equal(t, frames, strings.Count(rec.Body.String(), guardedNextText))
+			body := rec.Body.String()
+			for _, offset := range rec.offsets {
+				require.True(t, strings.HasSuffix(body[:offset], "\n\n"))
+			}
+		})
+	}
+}
+
+// Include scanner, backpressure, HTTP writes and terminal usage. Input is local,
+// so results measure only gateway work, not network or upstream inference.
+func BenchmarkOpenAIGuardedSSEBurst(b *testing.B) {
+	for _, tc := range []struct{ preamble, text int }{{1, 1}, {64, 1}, {256, 1}, {1, 256}} {
+		b.Run(fmt.Sprintf("preamble%d/text%d", tc.preamble, tc.text), func(b *testing.B) {
+			svc := newKeepaliveForwardService(5)
+			account := &Account{ID: 1, Platform: PlatformOpenAI}
+			stream := strings.Repeat(guardedPreamble, tc.preamble) + strings.Repeat(guardedNextText, tc.text) + guardedCompleted
+			b.ReportAllocs()
+			b.SetBytes(int64(len(stream)))
+			for b.Loop() {
+				c, rec := newKeepaliveForwardContext()
+				resp := &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(stream))}
+				res, err := svc.handleStreamingResponse(c.Request.Context(), resp, c, account, time.Now(), "model", "model")
+				if err != nil || res.firstTokenMs == nil || res.usage.OutputTokens != 2 || !rec.Flushed {
+					b.Fatalf("invalid response: %v", err)
+				}
+			}
+		})
+	}
+}
+
+func TestOpenAISSEJoinedObjectPrecheck(t *testing.T) {
+	const first = `{"type":"response.created","response":{"id":"one"}}`
+	const last = `{"type":"response.done"}`
+	for _, tc := range []struct {
+		payload string
+		repair  bool
+	}{
+		{first, false},
+		{first + last, true},
+		{first + "  \t  " + last, true},
+		{`{"type":"response.output_text.delta","delta":"} { }{"}`, false},
+		{first + `{"missing":"type"}`, false},
+		{first + `{"type":`, false},
+		{"[DONE]", false},
+	} {
+		scan := newOpenAISSEJSONDocumentScanner(bufio.NewScanner(strings.NewReader("data: " + tc.payload + "\n")))
+		var lines []string
+		for scan.Scan() {
+			lines = append(lines, scan.Text())
+		}
+		require.NoError(t, scan.Err())
+		if tc.repair {
+			require.Equal(t, []string{"data: " + first, "", "event: response.done", "data: " + last, ""}, lines)
+		} else {
+			require.Equal(t, []string{"data: " + tc.payload}, lines)
+		}
+	}
+}
+
+// Simulate the last read racing Close, after a text delta but before its
+// event boundary. The scanner can still have several lines to enqueue.
+type openAILateSSERead struct {
+	closed <-chan struct{}
+	reader io.Reader
+}
+
+func (r openAILateSSERead) Read(p []byte) (int, error) {
+	<-r.closed
+	return r.reader.Read(p)
+}
+
+func TestOpenAIFirstOutputTimeoutDrainsLateReadWithTinyQueue(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		closed := make(chan struct{})
+		body := &firstOutputCloseTrackingBody{
+			closed: closed,
+			ReadCloser: io.NopCloser(io.MultiReader(
+				strings.NewReader(strings.TrimSuffix(guardedFirstText, "\n")),
+				openAILateSSERead{closed: closed, reader: strings.NewReader(": late1\n: late2\n\n")},
+			)),
+		}
+		svc := newKeepaliveForwardService(1)
+		svc.cfg.Gateway.SSEQueueMaxBytes = 1
+		c, rec := newKeepaliveForwardContext()
+		resp := &http.Response{StatusCode: 200, Header: http.Header{}, Body: body}
+		_, err := svc.handleStreamingResponse(c.Request.Context(), resp, c, &Account{ID: 1, Platform: PlatformOpenAI}, time.Now(), "model", "model")
+		var failure *UpstreamFailoverError
+		require.ErrorAs(t, err, &failure)
+		require.Equal(t, http.StatusGatewayTimeout, failure.StatusCode)
+		require.True(t, failure.SafeToFailoverAfterWrite)
+		require.Empty(t, rec.Body.String())
+	})
 }

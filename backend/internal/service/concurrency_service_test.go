@@ -7,6 +7,7 @@ import (
 	"errors"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -635,4 +636,78 @@ func TestIncrementAccountWaitCount_NilCache(t *testing.T) {
 	allowed, err := svc.IncrementAccountWaitCount(context.Background(), 1, 10)
 	require.NoError(t, err)
 	require.True(t, allowed)
+}
+
+func TestConcurrencySlotReleaseIsolationAndCleanup(t *testing.T) {
+	cache := &stubConcurrencyCacheForTest{acquireResult: true}
+	svc := NewConcurrencyService(cache)
+	users, stopUser := svc.SubscribeSlotRelease("user", 42)
+	accounts, stopAccount := svc.SubscribeSlotRelease("account", 42)
+	other, stopOther := svc.SubscribeSlotRelease("user", 43)
+	ctx := context.Background()
+	user, err := svc.AcquireUserSlot(ctx, 42, 1)
+	require.NoError(t, err)
+	user.ReleaseFunc()
+	require.Len(t, users, 1)
+	require.Empty(t, accounts)
+	require.Empty(t, other)
+
+	cache.releaseErr = errors.New("failed release")
+	account, err := svc.AcquireAccountSlot(ctx, 42, 1)
+	require.NoError(t, err)
+	account.ReleaseFunc()
+	require.Empty(t, accounts)
+	stopUser()
+	stopUser()
+	stopAccount()
+	stopOther()
+	require.Empty(t, svc.waiters)
+	require.Zero(t, svc.waiterCount.Load())
+	fresh, stop := svc.SubscribeSlotRelease("user", 42)
+	defer stop()
+	require.Empty(t, fresh, "a later waiter must never inherit an old hint")
+}
+
+func TestConcurrencySlotReleaseBoundedSubscriptions(t *testing.T) {
+	svc := NewConcurrencyService(nil)
+	stops := make([]func(), maxLocalSlotWaiters)
+	for i := range stops {
+		ch, stop := svc.SubscribeSlotRelease("user", int64(i+1))
+		require.NotNil(t, ch)
+		stops[i] = stop
+	}
+	overflow, stop := svc.SubscribeSlotRelease("account", 1)
+	require.Nil(t, overflow)
+	stop()
+	require.Len(t, svc.waiters, maxLocalSlotWaiters)
+	for _, stop := range stops {
+		stop()
+	}
+	require.Empty(t, svc.waiters)
+	require.Zero(t, svc.waiterCount.Load())
+}
+
+func TestConcurrencySlotReleaseConcurrentUnsubscribe(t *testing.T) {
+	svc := NewConcurrencyService(nil)
+	svc.signalSlotRelease("account", 42)
+	require.Nil(t, svc.waiters, "uncontended releases should not allocate a registry")
+	var workers sync.WaitGroup
+	for i := range 32 {
+		workers.Go(func() {
+			for range 64 {
+				id := int64(i % 4)
+				_, stop := svc.SubscribeSlotRelease("account", id)
+				svc.signalSlotRelease("account", id)
+				stop()
+			}
+		})
+	}
+	workers.Wait()
+	require.Empty(t, svc.waiters)
+	require.Zero(t, svc.waiterCount.Load())
+	for id := range int64(4) {
+		ch, stop := svc.SubscribeSlotRelease("account", id)
+		require.Empty(t, ch)
+		stop()
+	}
 }
