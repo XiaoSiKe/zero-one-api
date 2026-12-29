@@ -593,7 +593,7 @@ func resToAnthHandleFuncArgsDelta(evt *ResponsesStreamEvent, state *ResponsesEve
 	if state.CurrentBlockType == "tool_use" && state.CurrentToolName == "Read" {
 		previousArgs := state.CurrentToolArgs
 		state.CurrentToolArgs = appendStreamString(&state.currentToolArgsBuffer, state.CurrentToolArgs, evt.Delta)
-		if state.CurrentToolHadDelta || !json.Valid(appendStreamStringBytes(&state.currentToolArgsValidation, previousArgs, state.CurrentToolArgs, evt.Delta)) {
+		if state.CurrentToolHadDelta || !appendStreamStringBytes(&state.currentToolArgsValidation, previousArgs, state.CurrentToolArgs, evt.Delta).validJSON() {
 			return nil
 		}
 

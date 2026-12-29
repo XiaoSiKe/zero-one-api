@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"fmt"
+	"io"
 	"os"
 	"testing"
 
@@ -13,6 +14,9 @@ import (
 )
 
 func TestSplitBackupFile_ReassemblesExactBytes(t *testing.T) {
+	// Subdivide inside the test directory even when an assertion aborts the test.
+	t.Setenv("TMPDIR", t.TempDir())
+	t.Setenv("TMP", os.Getenv("TMPDIR"))
 	src := writeBackupArchiveFixture(t, []byte("0123456789abcdefg"))
 	parts, err := splitBackupFile(src, 5)
 	require.NoError(t, err)
@@ -59,4 +63,17 @@ func filepathForBackupArchive(t *testing.T) string {
 func filepathForMissingBackupArchive(t *testing.T) string {
 	t.Helper()
 	return t.TempDir() + "/missing.gz"
+}
+
+func TestSplitBackupStreamRemovesCompletedPartsOnShortRead(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("TMPDIR", dir)
+	t.Setenv("TMP", dir)
+	// The first part completes, then the source ends halfway through the second.
+	parts, err := splitBackupStream(io.NopCloser(bytes.NewBufferString("abcdef")), 8, 4)
+	require.Error(t, err)
+	require.Nil(t, parts)
+	files, err := os.ReadDir(dir)
+	require.NoError(t, err)
+	require.Empty(t, files)
 }

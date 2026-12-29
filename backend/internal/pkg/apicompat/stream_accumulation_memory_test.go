@@ -1,6 +1,7 @@
 package apicompat
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"testing"
@@ -323,9 +324,23 @@ func BenchmarkStreamAccumulationAnthropic64ByteDeltas(b *testing.B) {
 	}
 }
 
-// Read's existing complete-JSON gate inspects the accumulated arguments on
-// every delta. Keep the file_path string unfinished to measure that independent
-// cost without changing when the converter emits sanitized tool input.
+func TestStreamAccumulationReadCompletionMatchesJSON(t *testing.T) {
+	for _, input := range []string{
+		" \t" + `{"file_path":"a\"}b","extra":[{},["\\",null]]}` + "\r\n",
+		`{"file_path":"中😀","pages":""}`, `{"file_path":"\u00ff"}`,
+		`{"a":"}"}x`, `{"bad":]}`, `[]`, `"text"`, `null`, `-12.34e-2`,
+	} {
+		for split := 0; split <= len(input); split++ {
+			var buf *streamStringBytes
+			appendStreamStringBytes(&buf, "", input[:split], input[:split])
+			require.Equal(t, json.Valid([]byte(input[:split])), buf.validJSON(), "prefix %q", input[:split])
+			appendStreamStringBytes(&buf, input[:split], input, input[split:])
+			require.Equal(t, json.Valid([]byte(input)), buf.validJSON(), "input %q split at %d", input, split)
+		}
+	}
+}
+
+// Keep the file_path string unfinished to isolate the cost of the complete-JSON gate.
 func BenchmarkStreamAccumulationRead64ByteDeltas(b *testing.B) {
 	for _, size := range []int{32 << 10, 128 << 10, 512 << 10} {
 		b.Run(fmt.Sprintf("%dKiB", size>>10), func(b *testing.B) {
