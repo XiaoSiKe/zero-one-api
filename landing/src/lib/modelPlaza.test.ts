@@ -541,3 +541,20 @@ describe('model plaza fetch states', () => {
     })
   })
 })
+
+describe('landing price selection cost', () => {
+  it('formats only visible offers, including after filtering and deduplication', () => {
+    const data = dataFrom([
+      group({models: Array.from({length: 100}, (_, i) => model('model-' + i, 'anthropic'))}),
+      group({id: 2, name: '其他组', rate_multiplier: 2, models: [model('model-99', 'anthropic')]}),
+    ])
+    const formatInput = vi.fn(() => 3e-6)
+    for (const item of data.groups.flatMap(g => g.models)) {
+      Object.defineProperty(item.officialPricing!, 'inputPrice', {get: formatInput})
+    }
+    expect(listLandingPlatforms(data)).toEqual(['anthropic'])
+    expect(selectRepresentativePriceRows(data, {limit: 2}).map(row => row.model)).toEqual(['model-99', 'model-98'])
+    expect(selectRepresentativePriceRows(data, {search: '其他组'})).toEqual([])
+    expect(formatInput).toHaveBeenCalledTimes(2)
+  })
+})

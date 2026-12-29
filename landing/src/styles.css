@@ -555,6 +555,15 @@ button { color: inherit; }
   gap: 12px;
 }
 
+/* Reserve the model link while capabilities load. Keep the endpoint
+   usable without showing a login action that may turn into registration. */
+[data-settings-pending] .hero-actions { visibility: hidden; }
+[data-settings-pending] .hero-actions::after {
+  content: "";
+  height: 44px;
+  width: 82px;
+}
+
 .hero-endpoint {
   width: min(100%, 560px);
   margin-top: 20px;
@@ -1809,6 +1818,7 @@ button { color: inherit; }
   .hero-actions { width: min(100%, 360px); margin-top: 28px; }
   .hero-actions .specular-action { flex: 1 1 150px; }
   .hero-actions .text-action { width: 100%; justify-content: center; }
+  [data-settings-pending] .hero-actions::after { width: 100%; }
   .hero-endpoint {
     width: min(100%, 360px);
     padding: 14px;

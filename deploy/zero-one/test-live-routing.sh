@@ -105,6 +105,8 @@ assert_text "$head_headers" 'Cache-Control: no-cache, no-store, must-revalidate'
 
 asset_path=$(printf '%s' "$landing" | grep -o '/_landing/assets/[^" ]*\.js' | head -n 1)
 [ -n "$asset_path" ] || fail 'landing JavaScript asset was not discoverable'
+assert_text "$landing" '/_landing/assets/index-D_J6omNQ.js' 'edge did not serve the reviewed Landing entry'
+curl -fsSI -H "Host: $request_host" "$edge_url/_landing/assets/index-iN30na_6.js" >/dev/null || fail 'prior Landing URL unavailable'
 asset_headers=$(curl -fsSI -H "Host: $request_host" "$edge_url$asset_path")
 assert_text "$asset_headers" 'Cache-Control: public, max-age=31536000, immutable' 'hashed landing asset is not immutable'
 

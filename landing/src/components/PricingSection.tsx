@@ -2,8 +2,7 @@ import { ArrowRight, ExternalLink, RefreshCw, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import {
   fetchModelPlaza,
-  listLandingPlatforms,
-  selectRepresentativePriceRows,
+  prepareLandingPrices,
   type LandingPlatformFilter,
   type LandingPriceRow,
   type ModelPlazaData,
@@ -279,21 +278,12 @@ export default function PricingSection({
     return () => window.clearInterval(intervalId)
   }, [])
 
-  const rows = useMemo(() => {
-    if (state.status !== 'success') return []
-    return selectRepresentativePriceRows(state.data, {
-      platform,
-      search,
-      limit: 8,
-      serverUtcOffset,
-      now,
-    })
-  }, [now, platform, search, serverUtcOffset, state])
-
-  const visiblePlatforms = useMemo(() => {
-    if (state.status !== 'success') return []
-    return listLandingPlatforms(state.data, { serverUtcOffset, now })
-  }, [now, serverUtcOffset, state])
+  const catalog = useMemo(
+    () => state.status === 'success' ? prepareLandingPrices(state.data, { serverUtcOffset, now }) : null,
+    [now, serverUtcOffset, state],
+  )
+  const rows = useMemo(() => catalog?.select({ platform, search }) ?? [], [catalog, platform, search])
+  const visiblePlatforms = useMemo(() => catalog?.platforms ?? [], [catalog])
 
   useEffect(() => {
     if (platform !== 'all' && !visiblePlatforms.includes(platform)) setPlatform('all')

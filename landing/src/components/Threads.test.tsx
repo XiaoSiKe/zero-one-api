@@ -213,7 +213,7 @@ describe('Threads', () => {
     expect(layer?.classList.contains('test-band')).toBe(true)
     expect(layer?.getAttribute('data-webgl')).toBe('ready')
     expect(container.querySelectorAll('canvas')).toHaveLength(1)
-    expect(ogl.render).toHaveBeenCalled()
+    expect(ogl.render).toHaveBeenCalledTimes(1)
     expect(requestFrame).not.toHaveBeenCalled()
     const program = ogl.programs[ogl.programs.length - 1]
     expect(program?.uniforms.iTime?.value).toBe(0)
@@ -223,7 +223,7 @@ describe('Threads', () => {
     reducedMotion = true
     render(<Threads mode="animated" />)
 
-    expect(ogl.render).toHaveBeenCalled()
+    expect(ogl.render).toHaveBeenCalledTimes(1)
     expect(requestFrame).not.toHaveBeenCalled()
     const program = ogl.programs[ogl.programs.length - 1]
     expect(program?.uniforms.iTime?.value).toBe(0)
