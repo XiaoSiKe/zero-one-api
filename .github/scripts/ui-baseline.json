@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "baseline_ref": "ui-approved-2026-12-29-v0233-perf",
-  "baseline_commit": "c10b0db1fb8c2a0e62a501f989b7cd5e649e2e22",
+  "baseline_ref": "ui-approved-2026-12-31-v0234",
+  "baseline_commit": "1a45a0420f005891b485c5f25ae12ad6da5c8530",
   "protected_paths": [
     "landing/",
     "frontend/",
@@ -425,7 +425,8 @@
         "frontend/src/components/account/GrokModelDiagnosticsPanel.vue",
         "frontend/src/views/admin/SettingsView.vue",
         "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v12/",
-        "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v13/"
+        "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v13/",
+        "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/"
       ]
     },
     {
@@ -597,6 +598,7 @@
         "frontend/src/views/admin/RiskControlView.vue",
         "frontend/src/views/user/PaymentResultView.vue",
         "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/",
+        "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/",
         "visual-regression/tests/console-pages.behavior.spec.ts"
       ]
     }
