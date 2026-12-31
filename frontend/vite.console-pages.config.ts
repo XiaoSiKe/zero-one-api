@@ -42,7 +42,7 @@ export default {
   },
   define: { __INTLIFY_JIT_COMPILATION__: true, 'process.env.NODE_ENV': JSON.stringify('production') },
   build: {
-    outDir: resolve(output, 'console-pages-v1'),
+    outDir: resolve(output, 'console-pages-v2'),
     emptyOutDir: true,
     cssCodeSplit: false,
     lib: {

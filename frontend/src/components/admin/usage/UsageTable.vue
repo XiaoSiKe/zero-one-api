@@ -651,10 +651,36 @@ const normalizeModelVariant = (model: string): string => model
   .replace(/-\d{4}-\d{2}-\d{2}$/, '')
   .replace(/-\d{8}$/, '')
 
+const GEMINI_THINKING_TIER_SUFFIX = /-(minimal|low|medium|high|xhigh|max|tiered)$/
+
+const normalizeAuditModelName = (model: string): string => model.trim().toLowerCase().replace(/^models\//, '')
+
+// Mirrors geminiAuditBaseModelAliases in the backend: Antigravity routes Helium as
+// gemini-helium-<tier> but reports gemini-4-helium in modelVersion.
+const GEMINI_AUDIT_BASE_MODEL_ALIASES: Record<string, string> = {
+  'gemini-helium': 'gemini-helium',
+  'gemini-4-helium': 'gemini-helium',
+}
+
+const canonicalGeminiAuditBaseModel = (model: string): string => GEMINI_AUDIT_BASE_MODEL_ALIASES[model] ?? model
+
+// Antigravity reports the base Gemini model (gemini-4-neon) for tier IDs such as
+// gemini-4-neon-high. The backend no longer flags this pair; this keeps rows recorded
+// before that fix classified as a variant rather than a different model.
+const isGeminiThinkingTierBaseResponse = (sent: string, response: string): boolean => {
+  const sentName = normalizeAuditModelName(sent)
+  if (!sentName.startsWith('gemini-') || !GEMINI_THINKING_TIER_SUFFIX.test(sentName)) return false
+  const base = sentName.replace(GEMINI_THINKING_TIER_SUFFIX, '')
+  return base !== 'gemini' &&
+    canonicalGeminiAuditBaseModel(base) === canonicalGeminiAuditBaseModel(normalizeAuditModelName(response))
+}
+
 const isLikelyModelVariant = (row: AdminUsageLog): boolean => {
   const sent = sentUpstreamModel(row)
   const response = row.upstream_response_model?.trim() || ''
-  return sent !== '' && response !== '' && normalizeModelVariant(sent) === normalizeModelVariant(response)
+  if (sent === '' || response === '') return false
+  return normalizeModelVariant(sent) === normalizeModelVariant(response) ||
+    isGeminiThinkingTierBaseResponse(sent, response)
 }
 
 const modelAuditTitle = (row: AdminUsageLog): string => [
