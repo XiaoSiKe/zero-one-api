@@ -1,13 +1,13 @@
 {
   "schema_version": 5,
   "repository": "Wei-Shaw/sub2api",
-  "release": "v0.2.33",
-  "commit": "efc24fdc0bc22376cb0c5652960c4637269155b9",
+  "release": "v0.2.34",
+  "commit": "73c6954c498473e98a166d2143d5653dae8458d3",
   "upstream_sync": {
-    "previous_release": "v0.2.32",
-    "previous_commit": "998890b2d8841464191cea06a297b27d39adb2f6",
-    "product_commit": "a1292d373dfaf958e2e630d77c7a0616228b046b",
-    "merge_commit": "c7244c042bc2daa40391699e2dc94282bdcbc0bc"
+    "previous_release": "v0.2.33",
+    "previous_commit": "efc24fdc0bc22376cb0c5652960c4637269155b9",
+    "product_commit": "3cde5ed3e4ff8cbf138d768f7f489e3887b78624",
+    "merge_commit": "4845657c82002edd9408c81a707b9536210ce3cf"
   },
   "approved_backports": [],
   "preserve_bytes_on_upstream_sync": [
@@ -25,7 +25,9 @@
     "deploy/zero-one/recovered-frontend/console/assets/zero-one-header-custom-menu-v2.js",
     "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v12/",
     "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v13/",
-    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/"
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/"
   ],
   "preserve_on_upstream_sync": [
     "docs/upgrades/v0.2.25-change-map.json",
@@ -2162,7 +2164,68 @@
     "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/usage-preference.js",
     "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/useClipboard-BGP5OUAb.js",
     "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/user-usage.js",
-    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/xlsx-CtXfvR08.js"
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v1/xlsx-CtXfvR08.js",
+    "docs/upgrades/v0.2.34.md",
+    "docs/upgrades/v0.2.34-change-map.json",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/AccountsView-BjOko8ed.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/BaseDialog.vue_vue_type_script_setup_true_lang-Asex5-uY.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/ChannelMonitorView-DwGYYD6d.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/ChannelStatusView-DxOKtJ12.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/ChannelsView-cb8DiAY9.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/ConfirmDialog.vue_vue_type_script_setup_true_lang-BA-g6yi_.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/EmptyState.vue_vue_type_script_setup_true_lang-BZ6fYzN4.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/GroupBadge.vue_vue_type_script_setup_true_lang-M1oM1RNB.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/GroupOptionItem-qFy_BMiL.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/GroupsView-35CHdIOL.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/HelpTooltip.vue_vue_type_script_setup_true_lang-CVCmqkeh.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/ModelTagInput.vue_vue_type_script_setup_true_lang-GlfKWsrI.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/MonitorQuotaView.vue_vue_type_script_setup_true_lang-dBLMWrsR.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/OpsDashboard-3qXCFJl6.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/Pagination-BxLBaA2P.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/PlatformIcon.vue_vue_type_script_setup_true_lang-Bjpb2Dq5.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/ProxySelector-ENNsgN3Y.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/SettingsView-CXWomkx8.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/SubscriptionsView-wixGBRjz.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/TablePageLayout-B6C41LtO.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/Toggle.vue_vue_type_script_setup_true_lang-dR4Rug-V.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/adminSettings-C0Rk8eLC.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/apiError-CZ75-ey5.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/cn-provider-admin.css",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/cn-provider-admin.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/cnProviderAdminLeaf-Cu_XRRMi.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/format-DSx1MbtS.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/index-BkZg-Spo.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/index-DeBeYHe1.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/index-Ggxg-c7Q.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/index-bGkenXMy.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/logo.svg",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/onboarding-D1olz2GQ.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/passwordRecovery-B_mr17oP.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/platformColors-DpBjPGHr.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/stableObjectKey-BMHEGo9U.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/useClipboard-C_snro_O.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/useKeyedDebouncedSearch-0mNFIktK.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/useTableSelection-4epLeJpV.js",
+    "deploy/zero-one/recovered-frontend/console/assets/cn-provider-admin-v14/vue-draggable-plus-mWOrcuhG.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/BaseDialog.vue_vue_type_script_setup_true_lang-CbSvju__.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/EndpointDistributionChart.vue_vue_type_script_setup_true_lang-ZGVDPC_2.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/PaymentResultView-DBaHniPs.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/RiskControlView-BwSLz9PC.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/UsageView-BSpS9Crr.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/UsageView-C89arzgR.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/admin-usage.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/console-pages.css",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/console-pages.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/consolePage-BtOkTFO0.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/index-Ggxg-c7Q.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/index-bGkenXMy.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/passwordRecovery-B_mr17oP.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/payment-result.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/risk-control.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/usage-preference.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/useClipboard-Br5jNf0p.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/user-usage.js",
+    "deploy/zero-one/recovered-frontend/console/assets/console-pages-v2/xlsx-CtXfvR08.js"
   ],
   "retired_preserved_paths": [
     {
@@ -2721,7 +2784,7 @@
   "legacy_hotfixes": [
     {
       "name": "approved-v0.1.179-production-correctness-and-billing-compatibility",
-      "valid_for_release": "v0.2.33",
+      "valid_for_release": "v0.2.34",
       "exit_condition": "Remove each path when the first stable upstream release containing its equivalent production-correctness fix becomes the baseline; remove the entire block when no listed path remains.",
       "paths": [
         "backend/internal/handler/admin/admin_basic_handlers_test.go",
@@ -2751,7 +2814,7 @@
     },
     {
       "name": "approved-v0.1.179-race-safety",
-      "valid_for_release": "v0.2.33",
+      "valid_for_release": "v0.2.34",
       "exit_condition": "Remove each path when the first stable upstream release contains the equivalent race-safe runtime cache and asynchronous test fixture handling.",
       "paths": [
         "backend/internal/service/content_moderation.go",
@@ -2765,7 +2828,7 @@
     },
     {
       "name": "approved-v0.1.179-remove-unconditional-sticky-debug-logs",
-      "valid_for_release": "v0.2.33",
+      "valid_for_release": "v0.2.34",
       "exit_condition": "Remove this hotfix when the first stable upstream release removes or explicitly gates the equivalent per-request sticky-session debug logs.",
       "paths": [
         "backend/internal/service/gateway_scheduling.go"
@@ -2773,7 +2836,7 @@
     },
     {
       "name": "approved-v0.1.181-grok-mapping-test-isolation",
-      "valid_for_release": "v0.2.33",
+      "valid_for_release": "v0.2.34",
       "exit_condition": "Remove this hotfix when the first stable upstream release contains equivalent runtime model-mapping isolation in the canonical scheduling test.",
       "paths": [
         "backend/internal/service/openai_model_mapping_test.go"
@@ -2781,7 +2844,7 @@
     },
     {
       "name": "approved-v0.1.182-go-dependency-security-updates",
-      "valid_for_release": "v0.2.33",
+      "valid_for_release": "v0.2.34",
       "exit_condition": "Remove this hotfix when the first stable upstream release uses golang.org/x/image v0.45.0 or later, Testcontainers v0.44.0 or later, github.com/moby/go-archive v0.3.0 or later, OpenTelemetry Go core and trace v1.47.0 or later, and no longer depends on github.com/docker/docker.",
       "paths": [
         "backend/go.mod",
@@ -2793,7 +2856,7 @@
     },
     {
       "name": "approved-v0.2.7-sse-keepalive-test-determinism",
-      "valid_for_release": "v0.2.33",
+      "valid_for_release": "v0.2.34",
       "exit_condition": "Remove this hotfix when the first stable upstream release makes the ordinary-client SSE keepalive test tolerate a comment payload and at least two ticker periods of runner scheduling delay.",
       "paths": [
         "backend/internal/service/gemini_sse_comment_compat_test.go"
@@ -3527,7 +3590,9 @@
         "docs/upgrades/v0.2.32.md",
         "docs/upgrades/v0.2.32-change-map.json",
         "docs/upgrades/v0.2.33.md",
-        "docs/upgrades/v0.2.33-change-map.json"
+        "docs/upgrades/v0.2.33-change-map.json",
+        "docs/upgrades/v0.2.34.md",
+        "docs/upgrades/v0.2.34-change-map.json"
       ]
     },
     {

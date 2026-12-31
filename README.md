@@ -23,7 +23,7 @@
 > rewrite upstream authorship or historical release evidence; see the
 > [migration checklist](docs/PRODUCTION_SERVER_CN.md#历史发布索引). Its technical
 > baseline is the stable upstream release
-> [Wei-Shaw/sub2api v0.2.33@efc24fdc0bc22376cb0c5652960c4637269155b9](https://github.com/Wei-Shaw/sub2api/tree/efc24fdc0bc22376cb0c5652960c4637269155b9).
+> [Wei-Shaw/sub2api v0.2.34@73c6954c498473e98a166d2143d5653dae8458d3](https://github.com/Wei-Shaw/sub2api/tree/73c6954c498473e98a166d2143d5653dae8458d3).
 > This is an independently maintained downstream distribution, currently hosted
 > as a standalone GitHub repository, not a GitHub-native fork. Full upstream
 > history and a read-only `upstream` remote preserve its provenance; see
@@ -205,6 +205,16 @@ Please read the following carefully before using this project:
 <tr>
 <td width="180"><a href="https://apione.ai/?source=sub2api"><img src="assets/partners/logos/apione.png" alt="APIONE" width="150"></a></td>
 <td>Thanks to <a href="https://apione.ai/?source=sub2api">APIONE</a> for sponsoring this project! Still frustrated by model dilution, prompt injection, and unstable upstreams? APIONE is committed to zero dilution and zero injection, supporting mainstream models such as Claude, GPT, and Gemini, and compatible with AI coding tools like Claude Code and Codex. API relay platforms are welcome to integrate APIONE as their upstream, with exclusive reseller pricing and even better discounts for high volume!</td>
+</tr>
+
+<tr>
+<td width="180"><a href="https://www.voyageage.com/register?aff=YKAVXFXU254M"><img src="assets/partners/logos/voyageage.jpg" alt="VoyageAge" width="150"></a></td>
+<td><a href="https://www.voyageage.com/register?aff=YKAVXFXU254M">VoyageAge</a> — One API. More models. Lower costs. VoyageAge provides developers, teams, and AI startups with unified access to leading AI models through an OpenAI-compatible API. Enjoy competitive pay-as-you-go pricing, transparent usage tracking, and a 5% discount on your first top-up. <a href="https://www.voyageage.com/register?aff=YKAVXFXU254M">Sign up for VoyageAge</a></td>
+</tr>
+
+<tr>
+<td width="180"><a href="https://kfchost.com/center/routeflex?aff=AFF113318SECT"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/partners/logos/kfchost-dark.svg"><img src="assets/partners/logos/kfchost.svg" alt="KFCHost" width="150"></picture></a></td>
+<td>Still worried about high server costs? <a href="https://kfchost.com/center/routeflex?aff=AFF113318SECT">KFCHost</a> provides highly affordable server solutions for developers, with plans starting at just <strong>$0.99/month</strong>! Whether you are building your own AI API gateway, deploying Sub2API, hosting a personal website, running Docker containers, or maintaining an open-source project, KFCHost makes it easy to get started. Save more of your budget for tokens and leave the server to KFCHost! 🔥 Visit <a href="https://kfchost.com/center/routeflex?aff=AFF113318SECT">kfchost.com</a> and launch your cloud project at a lower cost!</td>
 </tr>
 
 </table>
