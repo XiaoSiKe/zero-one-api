@@ -35,16 +35,22 @@ try {
     '234_channel_max_reasoning_effort_multiplier.sql', '234_group_codex_models_manifest_config.sql', '234_upstream_declared_usage_cost.sql',
     '237_group_model_allowlist_compat.sql', '237_add_minimax_platform.sql',
     '238b_content_moderation_engine_meta.sql', '239_channel_reasoning_effort_multipliers.sql',
-    '240_affiliate_ledger_operation_id.sql']
+    '240_affiliate_ledger_operation_id.sql', '255_recreate_ops_alert_silences.sql']
   for (const filename of expected) assert.equal(sql(`SELECT count(*) FROM schema_migrations WHERE filename='${filename}'`), '1')
   assert.equal(sql('SELECT count(*) FROM users'), '0', 'Migration-only must not create an administrator')
   assert.equal(sql("SELECT count(*) FROM settings WHERE key ILIKE '%secret%' OR key ILIKE '%encryption%'"), '0', 'Migration-only must not generate secrets')
   sql("INSERT INTO users (email,password_hash,role,status,balance,concurrency) VALUES ('migration@example.test','hash','user','active',123.456789,3)")
+  assert.equal(sql(`SELECT i.indisvalid FROM pg_index i
+    WHERE i.indrelid = 'ops_alert_silences'::regclass
+      AND i.indexrelid = 'idx_ops_alert_silences_lookup'::regclass`), 't')
+  sql("INSERT INTO ops_alert_silences (rule_id, platform, until, reason) VALUES (1, 'openai', now() + interval '1 hour', 'migration check')")
+  const silences = sql("SELECT jsonb_agg(to_jsonb(s) ORDER BY id) FROM ops_alert_silences s")
   const before = sql("SELECT md5(jsonb_agg(to_jsonb(u) ORDER BY id)::text) FROM users u")
   const ledger = sql("SELECT md5(jsonb_agg(to_jsonb(m) ORDER BY filename)::text) FROM schema_migrations m")
   docker(...args, '--migrate-only')
   assert.equal(sql("SELECT md5(jsonb_agg(to_jsonb(u) ORDER BY id)::text) FROM users u"), before)
   assert.equal(sql("SELECT md5(jsonb_agg(to_jsonb(m) ORDER BY filename)::text) FROM schema_migrations m"), ledger)
+  assert.equal(sql("SELECT jsonb_agg(to_jsonb(s) ORDER BY id) FROM ops_alert_silences s"), silences)
   const conflicting = spawnSync('docker', [...args, '--migrate-only', '--setup'], { encoding: 'utf8', timeout: 30000 })
   assert.equal(conflicting.status, 1)
   assert.match(`${conflicting.stdout}\n${conflicting.stderr}`, /cannot be combined/)
